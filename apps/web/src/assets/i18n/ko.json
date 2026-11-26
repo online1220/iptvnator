@@ -399,6 +399,9 @@
         "ANDROID_DEVICE": "Android 기기",
         "ANDROID_DEVICE_ADVANCED": "고급 기기 설정",
         "ANDROID_DEVICE_ADVANCED_DESCRIPTION": "Android 레이아웃을 변경하고 진단 정보를 확인하거나 앱 데이터를 초기화합니다.",
+        "DEVICE_ACTIVATION": "기기 및 활성화",
+        "DEVICE_ACTIVATION_DESCRIPTION": "이 TV의 MAC, 기기 키, 구독 상태 및 남은 일수.",
+        "DEVICE_ACTIVATION_OPEN": "자세히 보기",
         "ANDROID_EXTERNAL_PLAYER": "Android 외부 플레이어",
         "ANDROID_EXTERNAL_PLAYER_SETTINGS": "외부 플레이어 설정",
         "ANDROID_LIBRARY_CONNECTION": "라이브러리 연결 관리",
@@ -2784,7 +2787,11 @@
         "DOWNLOAD_RECOVERY": "다운로드 폴더의 파일을 확인해야 합니다"
     },
     "MANAGED_MODE": {
-        "ON_WEBSITE": "재생목록은 웹사이트에서 관리됩니다. 변경 사항을 확인하는 중…",
-        "LOCKED": "이 재생목록은 웹사이트에서 관리됩니다. 웹사이트에서 수정하거나 삭제하세요."
+        "TYPE_NOT_ALLOWED": "이 TV에서는 M3U(URL)와 Xtream 재생 목록만 추가할 수 있습니다.",
+        "NOT_SAVED": "“{{name}}”을(를) 계정에 저장하지 못했습니다. 정보를 확인한 뒤 다시 시도하세요.",
+        "LIMIT": "“{{name}}”이(가) 추가되지 않았습니다. 이 TV는 이미 허용된 최대 재생 목록 수에 도달했습니다.",
+        "REFRESH": "새로 고침",
+        "REFRESH_STARTED": "웹사이트와 재생 목록을 동기화하는 중…",
+        "BACKUP_OFF": "이 TV에서는 백업 복원이 꺼져 있습니다. 여기나 웹사이트에서 재생 목록을 추가하세요."
     }
 }

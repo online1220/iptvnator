@@ -107,12 +107,29 @@ describe('buildSettingsSectionNavItems', () => {
             'dashboard',
             'tmdb',
             'parental',
+            'device-activation',
             'android-device',
             'remote-control',
             'server',
             'backup',
             'about',
         ]);
+    });
+
+    it('shows Device and activation only in the managed TV shell, without the source library', () => {
+        const visible = (managed: boolean) =>
+            buildSettingsSectionNavItems({
+                supportsEpg: false,
+                supportsRemoteControl: false,
+                supportsServerStorage: false,
+                supportsManagedDevice: managed,
+                supportsSourceLibrary: !managed,
+            })
+                .filter((item) => item.visible)
+                .map((item) => item.id);
+        expect(visible(true)).toContain('device-activation');
+        expect(visible(true)).not.toContain('server');
+        expect(visible(false)).not.toContain('device-activation');
     });
 
     it('groups the sections and pins About to the footer', () => {

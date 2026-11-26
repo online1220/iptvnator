@@ -45,6 +45,7 @@ import {
     withExplicitStalkerPortalFlag,
 } from '@iptvnator/shared/interfaces';
 import { PLAYLIST_DELETE_CLEANUP } from './playlist-delete-cleanup.token';
+import { ManagedPlaylistOutboxService } from './managed-mode/managed-playlist-outbox.service';
 import {
     runWithPlaylistAuthorityMutation,
     holdsPlaylistAuthority,
@@ -94,6 +95,9 @@ export class PlaylistsService {
     private readonly dbService = inject(NgxIndexedDBService);
     private readonly databaseService = inject(DatabaseService);
     private readonly notifications = inject(NotificationService);
+    private readonly managedOutbox = inject(ManagedPlaylistOutboxService, {
+        optional: true,
+    });
     private readonly storageBackend = inject(PlaylistStorageBackend);
     private readonly playlistDeleteCleanups =
         inject(PLAYLIST_DELETE_CLEANUP, { optional: true }) ?? [];
@@ -575,14 +579,18 @@ export class PlaylistsService {
     addPlaylist(playlist: Playlist) {
         return this.serializePlaylistWrite(playlist._id, () =>
             runWithPlaylistAuthorityMutation([playlist._id], async () => {
+                // Managed TV shell: refuses types that cannot sync (rejects,
+                // never throws synchronously into the effect stream).
+                const row = this.managedOutbox?.forAdd(playlist) ?? playlist;
                 if (this.usesDocumentStore) {
-                    return firstValueFrom(this.upsertSqlitePlaylist(playlist));
+                    return firstValueFrom(this.upsertSqlitePlaylist(row));
                 }
 
                 await firstValueFrom(
-                    this.dbService.add(DbStores.Playlists, playlist)
+                    this.dbService.add(DbStores.Playlists, row)
                 );
-                return playlist;
+                void this.managedOutbox?.save(row); // queued for the website
+                return row;
             })
         );
     }

@@ -172,6 +172,8 @@ export interface SettingsSectionVisibility {
     supportsAndroidSettings?: boolean;
     /** False in the managed Android TV shell: playlists come only from the website. */
     supportsSourceLibrary?: boolean;
+    /** True in the managed Android TV shell: Device and activation. */
+    supportsManagedDevice?: boolean;
 }
 
 export function buildSettingsSectionNavItems({
@@ -180,6 +182,7 @@ export function buildSettingsSectionNavItems({
     supportsServerStorage,
     supportsAndroidSettings = false,
     supportsSourceLibrary = true,
+    supportsManagedDevice = false,
 }: SettingsSectionVisibility): SettingsSection[] {
     const capabilities = {
         'epg-display': supportsEpg,
@@ -187,6 +190,7 @@ export function buildSettingsSectionNavItems({
         'server-storage': supportsServerStorage,
         'android-settings': supportsAndroidSettings,
         'source-library': supportsSourceLibrary,
+        'managed-device': supportsManagedDevice,
     };
     return SETTINGS_SECTION_DEFINITIONS.map((section) => ({
         id: section.id,

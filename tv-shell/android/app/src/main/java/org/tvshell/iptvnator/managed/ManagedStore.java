@@ -19,10 +19,10 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
 /**
- * App-private storage for the plugin credentials and the last good config. The token, the device
- * key and the config (it carries provider passwords) are encrypted with a non-exportable Android
- * Keystore key; Android backups are off for the whole app ({@code allowBackup="false"}).
- * Nothing here is ever logged.
+ * App-private storage for the plugin credentials, the last good status and the TV's playlists.
+ * The token, the device key (kept so Settings can always show it) and the playlists (they carry
+ * provider passwords) are encrypted with a non-exportable Android Keystore key; Android backups
+ * are off for the whole app ({@code allowBackup="false"}). Nothing here is ever logged.
  */
 final class ManagedStore implements ManagedSync.Storage {
 
@@ -31,6 +31,7 @@ final class ManagedStore implements ManagedSync.Storage {
     private static final String TOKEN = "token";
     private static final String KEY = "deviceKey";
     private static final String SNAPSHOT = "snapshot";
+    private static final String PLAYLISTS = "playlists";
     private static final String NEEDS_KEY = "needsKey";
     private static final String FALLBACK_SEED = "fallbackSeed";
     private static final String WELCOMED = "welcomed";
@@ -61,6 +62,16 @@ final class ManagedStore implements ManagedSync.Storage {
     public synchronized void saveSnapshot(Snapshot snapshot) {
         SharedPreferences.Editor edit = prefs.edit();
         put(edit, SNAPSHOT, snapshot.toJson());
+        edit.commit();
+    }
+
+    /** The TV's playlists and queued changes ({@code PlaylistBook}); provider passwords inside, so encrypted. */
+    @Override public synchronized String playlists() { return read(PLAYLISTS); }
+
+    @Override
+    public synchronized void savePlaylists(String json) {
+        SharedPreferences.Editor edit = prefs.edit();
+        put(edit, PLAYLISTS, json);
         edit.commit();
     }
 

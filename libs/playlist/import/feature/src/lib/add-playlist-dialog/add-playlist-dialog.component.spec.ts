@@ -236,6 +236,33 @@ describe('AddPlaylistDialogComponent', () => {
         expect(component.isClearDisabled()).toBeTruthy();
     });
 
+    describe('in the managed Android TV shell', () => {
+        const shellWindow = window as Window & { TvShell?: unknown };
+        beforeEach(() => {
+            shellWindow.TvShell = { postMessage: jest.fn() };
+            component = TestBed.runInInjectionContext(
+                () => new AddPlaylistDialogComponent()
+            );
+        });
+        afterEach(() => delete shellWindow.TvShell);
+
+        it('offers only M3U URL and Xtream, the sources with a web address', () => {
+            expect(component.methodOptions.map((o) => o.value)).toEqual([
+                'url',
+                'xtream',
+            ]);
+        });
+
+        it('ignores a detected candidate for a method it does not offer', () => {
+            component.onCandidateSelected({
+                kind: 'stalker',
+                portalUrl: 'http://portal.example/c/',
+                macAddress: '00:1A:79:00:00:01',
+            } as never);
+            expect(component.method()).toBe('url');
+        });
+    });
+
     it('defaults to the URL method when no deep-link type is provided', () => {
         // Constructor-injected MAT_DIALOG_DATA is null in this spec setup,
         // so the dialog should land on its default first-row method.

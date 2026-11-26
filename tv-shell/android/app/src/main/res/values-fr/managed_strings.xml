@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phase 3 : mode géré (extension TV Player Manager). -->
+<!-- Mode géré (extension TV Player Manager) : activation, état de l’appareil, synchronisation des listes. -->
 <resources>
     <string name="activation_title">Activer ce téléviseur</string>
     <string name="activation_mac">MAC</string>
@@ -7,9 +7,9 @@
     <string name="activation_website">Site web</string>
     <string name="activation_checking">Vérification…</string>
     <string name="activation_check_again">Vérifier à nouveau</string>
-    <string name="activation_start">Commencer</string>
+    <string name="activation_start">Continuer</string>
     <string name="activation_exit">Quitter</string>
-    <string name="activation_play_help">Ajoutez ou modifiez vos listes sur %1$s avec la MAC et la clé ci-dessus. Appuyez ensuite sur Vérifier à nouveau, ou sur Actualiser dans l’application.</string>
+    <string name="activation_play_help">Ajoutez des listes dans l’application, ou sur %1$s avec la MAC et la clé ci-dessus. Les modifications d’un côté arrivent de l’autre.</string>
     <string name="activation_offline_grace">Pas de connexion Internet. L’application fonctionne avec vos dernières listes jusqu’au %1$s.</string>
     <string name="activation_expired_title">Abonnement expiré</string>
     <string name="activation_expired_on">Expiré le %1$s</string>
@@ -35,6 +35,22 @@
         <item quantity="one">Essai : %1$d jour restant</item>
         <item quantity="other">Essai : %1$d jours restants</item>
     </plurals>
+    <string name="status_trial">Essai</string>
+    <string name="status_active">Actif</string>
+    <string name="status_unknown">Pas encore activé</string>
+    <plurals name="status_days_left">
+        <item quantity="one">%1$d jour restant</item>
+        <item quantity="other">%1$d jours restants</item>
+    </plurals>
+    <plurals name="days_count">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <string name="days_unlimited">Illimité</string>
     <string name="device_activation">Appareil et activation</string>
-    <string name="device_activation_hint">MAC, clé de l’appareil et état de l’abonnement. Les listes se gèrent sur le site web.</string>
+    <string name="device_activation_open">Ouvrir l’écran d’activation</string>
+    <string name="device_row">%1$s : %2$s</string>
+    <string name="device_status">État</string>
+    <string name="device_days_left">Jours restants</string>
+    <string name="device_key_missing">Saisissez-la sur l’écran d’activation</string>
 </resources>

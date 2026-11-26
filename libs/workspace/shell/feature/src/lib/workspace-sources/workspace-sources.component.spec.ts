@@ -1,3 +1,4 @@
+import { NotificationService } from '@iptvnator/services/notifications';
 import { PORTAL_EXTERNAL_PLAYBACK } from '@iptvnator/portal/shared/util';
 import { SourceActivityService } from '@iptvnator/services';
 import { MatDialog } from '@angular/material/dialog';
@@ -228,6 +229,35 @@ describe('WorkspaceSourcesComponent', () => {
         const context = open.mock.calls[0][1].data;
         expect(context.protected('busy')).toBe(true);
         expect(context.protected('other')).toBe(false);
+    });
+
+    it('offers Refresh only in the managed TV shell, which syncs with the website', async () => {
+        fixture.detectChanges();
+        expect(
+            (fixture.nativeElement as HTMLElement).querySelector(
+                '[data-test-id="managed-refresh"]'
+            )
+        ).toBeNull();
+
+        const shellWindow = window as Window & { TvShell?: unknown };
+        const postMessage = jest.fn();
+        shellWindow.TvShell = { postMessage };
+        try {
+            const info = jest
+                .spyOn(TestBed.inject(NotificationService), 'info')
+                .mockImplementation(() => undefined as never);
+            const shell = TestBed.createComponent(WorkspaceSourcesComponent);
+            shell.detectChanges();
+            await shell.whenStable();
+            const button = (shell.nativeElement as HTMLElement).querySelector(
+                '[data-test-id="managed-refresh"]'
+            ) as HTMLButtonElement;
+            button.click();
+            expect(postMessage).toHaveBeenCalledWith('["syncManaged"]');
+            expect(info).toHaveBeenCalledWith('MANAGED_MODE.REFRESH_STARTED');
+        } finally {
+            delete shellWindow.TvShell;
+        }
     });
 
     it('puts a 28px title and the visible count on the page', async () => {

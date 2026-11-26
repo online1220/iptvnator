@@ -399,6 +399,9 @@
         "ANDROID_DEVICE": "Android-eszköz",
         "ANDROID_DEVICE_ADVANCED": "Speciális eszközbeállítások",
         "ANDROID_DEVICE_ADVANCED_DESCRIPTION": "Módosítsd az Android elrendezését, tekintsd meg a diagnosztikát, vagy állítsd vissza az alkalmazás adatait.",
+        "DEVICE_ACTIVATION": "Eszköz és aktiválás",
+        "DEVICE_ACTIVATION_DESCRIPTION": "A tévé MAC-címe, eszközkulcsa, előfizetési állapota és a hátralévő napok.",
+        "DEVICE_ACTIVATION_OPEN": "Részletek",
         "ANDROID_EXTERNAL_PLAYER": "Külső Android-lejátszó",
         "ANDROID_EXTERNAL_PLAYER_SETTINGS": "Külső lejátszó beállításai",
         "ANDROID_LIBRARY_CONNECTION": "Könyvtárkapcsolat kezelése",
@@ -2784,7 +2787,11 @@
         "DOWNLOAD_RECOVERY": "A letöltési mappában egy fájl figyelmet igényel"
     },
     "MANAGED_MODE": {
-        "ON_WEBSITE": "A lejátszási listákat a weboldalon kezeled. Változások keresése…",
-        "LOCKED": "Ezt a lejátszási listát a weboldalon kezeled. Ott módosíthatod vagy törölheted."
+        "TYPE_NOT_ALLOWED": "Ezen a tévén csak M3U URL- és Xtream-lejátszási listák adhatók hozzá.",
+        "NOT_SAVED": "A(z) „{{name}}” nem menthető a fiókodba. Ellenőrizd az adatokat, és próbáld újra.",
+        "LIMIT": "A(z) „{{name}}” nem lett hozzáadva: ezen a tévén már a megengedett legtöbb lista van.",
+        "REFRESH": "Frissítés",
+        "REFRESH_STARTED": "Listák szinkronizálása a weboldallal…",
+        "BACKUP_OFF": "A biztonsági mentés visszaállítása ki van kapcsolva ezen a tévén. Itt vagy a weboldalon adj hozzá listákat."
     }
 }

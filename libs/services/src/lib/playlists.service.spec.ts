@@ -533,6 +533,65 @@ describe('PlaylistsService', () => {
         );
     });
 
+    it('in the managed TV shell, marks a new URL playlist and queues it only after the row exists', async () => {
+        const playlist = {
+            _id: 'playlist-tv',
+            title: 'On the TV',
+            count: 0,
+            importDate: '2026-04-01T00:00:00.000Z',
+            lastUsage: '2026-04-01T00:00:00.000Z',
+            autoRefresh: false,
+            url: 'http://provider.example/tv.m3u',
+        } as Playlist;
+        const order: string[] = [];
+        const dbService = {
+            add: jest.fn(() => {
+                order.push('stored');
+                return of('generated-key');
+            }),
+        };
+        const outbox = {
+            forAdd: jest.fn((p: Playlist) => ({ ...p, managed: true })),
+            save: jest.fn(async () => {
+                order.push('queued');
+                return 'ok';
+            }),
+        };
+        testWindow.electron = undefined;
+        const service = createService(dbService);
+        Object.assign(service as object, { managedOutbox: outbox });
+
+        const saved = await firstValueFrom(service.addPlaylist(playlist));
+        expect(saved).toMatchObject({ _id: 'playlist-tv', managed: true });
+        expect(dbService.add).toHaveBeenCalledWith(DbStores.Playlists, saved);
+        expect(outbox.save).toHaveBeenCalledWith(saved);
+        expect(order).toEqual(['stored', 'queued']);
+    });
+
+    it('in the managed TV shell, a refused type rejects without writing', async () => {
+        const dbService = { add: jest.fn(() => of('generated-key')) };
+        testWindow.electron = undefined;
+        const service = createService(dbService);
+        Object.assign(service as object, {
+            managedOutbox: {
+                forAdd: () => {
+                    throw new Error('MANAGED_MODE.TYPE_NOT_ALLOWED');
+                },
+                save: jest.fn(),
+            },
+        });
+        await expect(
+            firstValueFrom(
+                service.addPlaylist({
+                    _id: 'file',
+                    title: 'Local file',
+                    filePath: '/sdcard/list.m3u',
+                } as Playlist)
+            )
+        ).rejects.toThrow('MANAGED_MODE.TYPE_NOT_ALLOWED');
+        expect(dbService.add).not.toHaveBeenCalled();
+    });
+
     it('coordinates browser row replacements with the cross-context edit reservation', async () => {
         const request = jest.fn(
             async <T>(

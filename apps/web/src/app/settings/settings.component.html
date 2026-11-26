@@ -69,11 +69,12 @@
                             [coverSizeOptions]="coverSizeOptions"
                             (selectTheme)="form.selectTheme($event)"
                             (selectSystemTheme)="
-                                form.selectSystemTheme($event.mode, $event.theme)
+                                form.selectSystemTheme(
+                                    $event.mode,
+                                    $event.theme
+                                )
                             "
-                            (selectThemeAccent)="
-                                form.selectThemeAccent($event)
-                            "
+                            (selectThemeAccent)="form.selectThemeAccent($event)"
                             (selectCoverSize)="form.selectCoverSize($event)"
                         />
                     }
@@ -153,6 +154,9 @@
                     }
                     @case ('server') {
                         <app-settings-server-section />
+                    }
+                    @case ('device-activation') {
+                        <app-settings-device-activation-section />
                     }
                     @case ('android-device') {
                         @if (androidSettingsControls; as controls) {

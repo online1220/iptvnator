@@ -15,13 +15,11 @@ import org.tvshell.iptvnator.backend.managed.DeviceState;
 import org.tvshell.iptvnator.backend.managed.ManagedSync;
 import org.tvshell.iptvnator.managed.ManagedDevice;
 
-import java.text.DateFormat;
-import java.util.Date;
-
 /**
- * Activation screen: MAC-style ID, device key, website and status. It is the first screen when the
- * device is new, expired, blocked, offline too long, or needs its key after a reinstall, and it
- * can be opened from Settings to look up the MAC and key. Playlists are never shown here.
+ * Activation screen: MAC-style ID, device key, website, status and days left. It is the first
+ * screen when the device is new, expired, blocked, offline too long, or needs its key after a
+ * reinstall, and at every launch during the trial (with Continue). Settings opens it as the
+ * Device and activation screen. Playlists are never shown here.
  */
 public class ActivationActivity extends Activity {
 
@@ -105,13 +103,17 @@ public class ActivationActivity extends Activity {
         });
     }
 
-    /** A device that may play and already saw its MAC and key goes straight to the player. */
+    /**
+     * A paid device that already saw its MAC and key goes straight to the player. A trial stays
+     * here until Continue, at every launch.
+     */
     private void maybeContinue() {
-        if (!infoMode && decision != null && decision.screen == DeviceState.Screen.PLAY && device.welcomed()) startPlayer();
+        if (!infoMode && decision != null && !device.mustShowActivation(decision)) startPlayer();
     }
 
     private void startPlayer() {
         device.setWelcomed();
+        device.setContinued();
         startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
         finish();
     }
@@ -133,13 +135,13 @@ public class ActivationActivity extends Activity {
         enterKey.setVisibility(d.screen == DeviceState.Screen.ENTER_KEY ? View.VISIBLE : View.GONE);
         primary.setVisibility(View.VISIBLE);
         check.setVisibility(View.VISIBLE);
-        title.setText(R.string.activation_title);
+        title.setText(infoMode ? R.string.device_activation : R.string.activation_title);
 
         switch (d.screen) {
             case PLAY:
-                status.setText(statusText(d));
+                status.setText(DeviceStatusText.playing(this, d));
                 message.setText(d.offline
-                    ? getString(R.string.activation_offline_grace, date(d.graceEndsAtMs))
+                    ? getString(R.string.activation_offline_grace, DeviceStatusText.date(d.graceEndsAtMs))
                     : getString(R.string.activation_play_help, ManagedDevice.website()));
                 primary.setText(infoMode ? R.string.done : R.string.activation_start);
                 primary.setOnClickListener(v -> {
@@ -150,7 +152,7 @@ public class ActivationActivity extends Activity {
                 break;
             case EXPIRED:
                 title.setText(R.string.activation_expired_title);
-                status.setText(d.endsAtMs > 0 ? getString(R.string.activation_expired_on, date(d.endsAtMs)) : getString(R.string.status_expired));
+                status.setText(d.endsAtMs > 0 ? getString(R.string.activation_expired_on, DeviceStatusText.date(d.endsAtMs)) : getString(R.string.status_expired));
                 message.setText(getString(R.string.activation_expired_help, ManagedDevice.website()));
                 showExitButton();
                 check.requestFocus();
@@ -164,7 +166,7 @@ public class ActivationActivity extends Activity {
                 break;
             case OFFLINE:
                 title.setText(R.string.activation_offline_title);
-                status.setText(d.graceEndsAtMs > 0 ? getString(R.string.activation_offline_since, date(d.graceEndsAtMs - DeviceState.OFFLINE_GRACE_MS)) : "");
+                status.setText(d.graceEndsAtMs > 0 ? getString(R.string.activation_offline_since, DeviceStatusText.date(d.graceEndsAtMs - DeviceState.OFFLINE_GRACE_MS)) : "");
                 message.setText(R.string.activation_offline_help);
                 showExitButton();
                 check.setText(R.string.retry);
@@ -190,14 +192,6 @@ public class ActivationActivity extends Activity {
         });
     }
 
-    private String statusText(DeviceState.Decision d) {
-        if ("active".equals(d.status)) {
-            return d.lifetime ? getString(R.string.status_active_lifetime) : getString(R.string.status_active_until, date(d.endsAtMs));
-        }
-        int days = (int) Math.max(0, d.daysLeft);
-        return getResources().getQuantityString(R.plurals.status_trial_days, days, days);
-    }
-
     private String keyProblemText(ManagedSync.KeyProblem problem, long retryAfterSeconds) {
         switch (problem) {
             case WRONG_KEY: return getString(R.string.activation_key_wrong);
@@ -206,10 +200,6 @@ public class ActivationActivity extends Activity {
             case NO_CONNECTION: return getString(R.string.activation_key_offline);
             default: return "";
         }
-    }
-
-    private String date(long ms) {
-        return ms > 0 ? DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(ms)) : "–";
     }
 
     @Override

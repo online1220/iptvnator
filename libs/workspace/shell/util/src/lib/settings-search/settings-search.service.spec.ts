@@ -163,7 +163,25 @@ describe('SettingsSearchService', () => {
         expect(entries).not.toContain('embedded-mpv-frame-copy');
         // Connecting a server is available before any connection exists.
         expect(entries).toContain('source-server');
-        expect(entries.length).toBe(SETTINGS_SEARCH_ENTRIES.length - 6);
+        // Device and activation is only for the managed Android TV shell.
+        expect(entries).not.toContain('device-activation');
+        expect(entries.length).toBe(SETTINGS_SEARCH_ENTRIES.length - 7);
+    });
+
+    it('offers Device and activation, and no source library, in the managed TV shell', () => {
+        const shellWindow = window as Window & { TvShell?: unknown };
+        shellWindow.TvShell = { postMessage: jest.fn() };
+        try {
+            const { service } = setup();
+            const sections = service.visibleSections().map(({ id }) => id);
+            expect(sections).toContain('device-activation');
+            expect(sections).not.toContain('server');
+            expect(service.visibleEntries().map(({ id }) => id)).toContain(
+                'device-activation'
+            );
+        } finally {
+            delete shellWindow.TvShell;
+        }
     });
 
     it('indexes Android settings when the handheld shell can open them', () => {

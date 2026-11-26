@@ -51,7 +51,7 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Managed mode: MAC, device key and status (Activation screen). -->
+            <!-- Managed mode: Device and activation, always shown (values set by SettingsActivity). -->
             <LinearLayout
                 android:id="@+id/phone_device_card"
                 style="@style/PhoneSettingsCard">
@@ -61,11 +61,22 @@
                     android:text="@string/device_activation"
                     android:accessibilityHeading="true" />
 
+                <TextView android:id="@+id/device_mac" style="@style/PhoneSettingsText.Label" />
+                <TextView android:id="@+id/device_key" style="@style/PhoneSettingsText.Label" />
+                <TextView android:id="@+id/device_status" style="@style/PhoneSettingsText.Label" />
+                <TextView android:id="@+id/device_days" style="@style/PhoneSettingsText.Label" />
+
+                <Button
+                    android:id="@+id/device_check"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/activation_check_again" />
+
                 <Button
                     android:id="@+id/device_activation"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/device_activation" />
+                    android:text="@string/device_activation_open" />
             </LinearLayout>
 
             <LinearLayout

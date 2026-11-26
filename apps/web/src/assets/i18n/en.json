@@ -399,6 +399,9 @@
         "ANDROID_DEVICE": "Android device",
         "ANDROID_DEVICE_ADVANCED": "Advanced device settings",
         "ANDROID_DEVICE_ADVANCED_DESCRIPTION": "Change the Android layout, view diagnostics, or reset app data.",
+        "DEVICE_ACTIVATION": "Device and activation",
+        "DEVICE_ACTIVATION_DESCRIPTION": "MAC, device key, subscription status and days left for this TV.",
+        "DEVICE_ACTIVATION_OPEN": "Show details",
         "ANDROID_EXTERNAL_PLAYER": "Android external player",
         "ANDROID_EXTERNAL_PLAYER_SETTINGS": "External player settings",
         "ANDROID_LIBRARY_CONNECTION": "Manage library connection",
@@ -2784,7 +2787,11 @@
         "DOWNLOAD_RECOVERY": "A file in the download folder needs attention"
     },
     "MANAGED_MODE": {
-        "ON_WEBSITE": "Playlists are managed on the website. Checking for changes…",
-        "LOCKED": "This playlist is managed on the website. Change or delete it there."
+        "TYPE_NOT_ALLOWED": "Only M3U URL and Xtream playlists can be added on this TV.",
+        "NOT_SAVED": "“{{name}}” could not be saved to your account. Check the details and try again.",
+        "LIMIT": "“{{name}}” was not added: this TV already has the most playlists allowed.",
+        "REFRESH": "Refresh",
+        "REFRESH_STARTED": "Syncing playlists with the website…",
+        "BACKUP_OFF": "Restoring a backup is off on this TV. Add playlists here or on the website."
     }
 }

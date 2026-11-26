@@ -20,6 +20,40 @@ APK
 > outside the project, apply [`TRADEMARK.md`](../TRADEMARK.md) (distinct name
 > and icon).
 
+## Managed mode (TV Player Manager)
+
+This fork always runs the shell in managed mode against the TV Player Manager
+WordPress plugin (`tvpmServerUrl` in `android/gradle.properties`, or the
+`TVPM_SERVER_URL` environment variable). Java owns the MAC-style device ID, the
+app token and the device key (both encrypted with an Android Keystore key), all
+plugin calls, the status gate and the 7-day offline grace. The token never
+reaches JavaScript; the key is shown only by native screens.
+
+- **Activation screen** (`ActivationActivity`): MAC, device key, website, status
+  and days left. It opens first for a new, expired, blocked or long-offline
+  device, asks for the device key after a reinstall of a registered MAC, and
+  opens at every launch during the trial (Continue). Settings → **Device and
+  activation** always shows the MAC, key, status and days left; the web app's
+  Settings section of the same name opens the native screen.
+- **Playlists** sync both ways. Only M3U URL and Xtream playlists can be added on
+  the TV; file, pasted-text, Stalker and auto-detect imports are not offered.
+  The page saves its own copy and sends each add, edit and delete over the
+  `TvShell` bridge (`managedSave`, `managedDelete`; answer event
+  `iptvnator:managed-result`). Java stores it in `PlaylistBook`, an encrypted
+  list with an outbox, so changes made offline are kept and sent later.
+- **Sync** (`ManagedSync`) runs at launch, every 4 hours, on resume when due, on
+  **Refresh** (Sources page) and after each change: it sends the outbox
+  (`POST /playlists` with a UUID `client_id`, so a retry never duplicates;
+  `PUT`/`DELETE` with `client_changed_at`, the TV time corrected by the server
+  clock), then merges `GET /config`, tombstones included. Latest change wins on
+  the server; a 409 keeps the website's version. The page receives the list as
+  `iptvnator:managed-config`.
+- **Expired or blocked** devices see only the Activation screen. Their
+  playlists stay stored and hidden; nothing is wiped, and queued changes wait.
+
+Hosted library, pairing, QR and NAS connections below are hidden in managed
+mode.
+
 ## Hosted library connection
 
 Native Settings offers **Local library** and **Connect to hosted library**. Enter

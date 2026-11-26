@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import type { Playlist } from '@iptvnator/shared/interfaces';
 import { DataService } from '../data.service';
+import { NotificationService } from '../notifications/notification.service';
 import { PlaylistsService } from '../playlists.service';
+import { ManagedPlaylistOutboxService } from './managed-playlist-outbox.service';
 import { ManagedPlaylistSyncService } from './managed-playlist-sync.service';
 
 /** In-memory stand-in for the IndexedDB playlist store. */
@@ -27,6 +29,7 @@ describe('ManagedPlaylistSyncService', () => {
     let store: FakePlaylists;
     let fetches: string[];
     let service: ManagedPlaylistSyncService;
+    let notifications: { error: jest.Mock; info: jest.Mock };
 
     const xtream = {
         id: 3,
@@ -64,18 +67,25 @@ describe('ManagedPlaylistSyncService', () => {
                 };
             }),
         };
+        notifications = { error: jest.fn(), info: jest.fn() };
         TestBed.configureTestingModule({
             providers: [
                 { provide: PlaylistsService, useValue: store },
                 { provide: DataService, useValue: data },
+                { provide: NotificationService, useValue: notifications },
             ],
         });
         service = TestBed.inject(ManagedPlaylistSyncService);
     });
 
-    it('adds website playlists as managed rows in website order', async () => {
+    it('adds the TV list as managed rows in list order', async () => {
         const outcome = await service.apply({ playlists: [m3u, xtream] });
-        expect(outcome).toEqual({ added: 2, updated: 0, removed: 0, changed: true });
+        expect(outcome).toEqual({
+            added: 2,
+            updated: 0,
+            removed: 0,
+            changed: true,
+        });
         const sports = store.rows.get('tvpm-3')!;
         expect(sports).toMatchObject({
             managed: true,
@@ -116,7 +126,10 @@ describe('ManagedPlaylistSyncService', () => {
         expect(fetches).toHaveLength(1);
 
         await service.apply({
-            playlists: [{ ...m3u, url: 'http://provider.example/new.m3u' }, xtream],
+            playlists: [
+                { ...m3u, url: 'http://provider.example/new.m3u' },
+                xtream,
+            ],
         });
         expect(fetches).toEqual([
             'http://provider.example/list.m3u',
@@ -141,17 +154,94 @@ describe('ManagedPlaylistSyncService', () => {
         expect(store.rows.get('tvpm-3')!.position).toBe(0);
     });
 
-    it('does not overwrite an unmanaged row that happens to have a managed id', async () => {
-        store.rows.set('tvpm-3', {
-            _id: 'tvpm-3',
-            title: 'Hand made',
+    it('adopts an older row the page asked the TV to sync, keeping its favourites', async () => {
+        store.rows.set('old-1', {
+            _id: 'old-1',
+            title: 'Old list',
+            count: 1,
+            importDate: '',
+            lastUsage: '',
+            autoRefresh: false,
+            url: 'http://provider.example/old.m3u',
+            favorites: ['http://s/1'],
+            playlist: { header: { raw: '#EXTM3U' }, items: [] },
+        });
+        await service.apply({
+            playlists: [
+                {
+                    id: 'old-1',
+                    name: 'Old list renamed',
+                    type: 'm3u',
+                    position: 0,
+                    url: 'http://provider.example/old.m3u',
+                },
+            ],
+        });
+        const row = store.rows.get('old-1')!;
+        expect(row).toMatchObject({ managed: true, title: 'Old list renamed' });
+        expect(row.favorites).toEqual(['http://s/1']);
+        expect(fetches).toHaveLength(0); // same URL: channels are kept
+    });
+
+    it('keeps extra EPG sources added on the TV while the website EPG is unchanged', async () => {
+        await service.apply({ playlists: [m3u] });
+        const row = store.rows.get('tvpm-7')!;
+        row.manualEpgUrls = [m3u.epg_url, 'http://epg2.example/more.xml'];
+        row.epgUrls = [m3u.epg_url, 'http://epg2.example/more.xml'];
+        await service.apply({
+            playlists: [{ ...m3u, name: 'Main (renamed)' }],
+        });
+        const after = store.rows.get('tvpm-7')!;
+        expect(after.title).toBe('Main (renamed)');
+        expect(after.manualEpgUrls).toEqual([
+            m3u.epg_url,
+            'http://epg2.example/more.xml',
+        ]);
+        expect(after.epgUrls).toContain('http://epg2.example/more.xml');
+
+        await service.apply({
+            playlists: [{ ...m3u, epg_url: 'http://epg.example/new.xml' }],
+        });
+        expect(store.rows.get('tvpm-7')!.manualEpgUrls).toEqual([
+            'http://epg.example/new.xml',
+        ]);
+    });
+
+    it('keeps a TV playlist the shell has not confirmed yet', async () => {
+        store.rows.set('new-on-tv', {
+            _id: 'new-on-tv',
+            title: 'Just added',
             count: 0,
             importDate: '',
             lastUsage: '',
             autoRefresh: false,
+            managed: true,
+            url: 'http://provider.example/new.m3u',
         });
-        await service.apply({ playlists: [xtream] });
-        expect(store.rows.get('tvpm-3')!.title).toBe('Hand made');
+        const outbox = TestBed.inject(ManagedPlaylistOutboxService);
+        jest.spyOn(outbox, 'saving', 'get').mockReturnValue(
+            new Set(['new-on-tv'])
+        );
+        const outcome = await service.apply({ playlists: [xtream] });
+        expect(outcome?.removed).toBe(0);
+        expect(store.rows.has('new-on-tv')).toBe(true);
+    });
+
+    it('reports changes the website refused', async () => {
+        await service.apply({
+            playlists: [xtream],
+            notices: [
+                { code: 'limit', name: 'Sixth' },
+                { code: 'invalid', name: 'Broken' },
+            ],
+        });
+        expect(notifications.error).toHaveBeenCalledWith('MANAGED_MODE.LIMIT', {
+            name: 'Sixth',
+        });
+        expect(notifications.error).toHaveBeenCalledWith(
+            'MANAGED_MODE.NOT_SAVED',
+            { name: 'Broken' }
+        );
     });
 
     it('queues applies so a Refresh and a periodic sync never interleave', async () => {

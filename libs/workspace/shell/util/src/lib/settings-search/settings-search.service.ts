@@ -67,6 +67,7 @@ export class SettingsSearchService {
             'remote-control': runtime.supportsRemoteControl,
             'android-settings': !!getAndroidSettingsControls(),
             'source-library': !isManagedShell(),
+            'managed-device': isManagedShell(),
             'startup-window-mode': runtime.supportsStartupWindowMode,
             'portal-connectivity-guard':
                 runtime.supportsPortalConnectivityGuard,

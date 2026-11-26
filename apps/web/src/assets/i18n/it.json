@@ -399,6 +399,9 @@
         "ANDROID_DEVICE": "Dispositivo Android",
         "ANDROID_DEVICE_ADVANCED": "Impostazioni avanzate del dispositivo",
         "ANDROID_DEVICE_ADVANCED_DESCRIPTION": "Modifica il layout Android, visualizza la diagnostica o ripristina i dati dell’app.",
+        "DEVICE_ACTIVATION": "Dispositivo e attivazione",
+        "DEVICE_ACTIVATION_DESCRIPTION": "MAC, chiave del dispositivo, stato dell’abbonamento e giorni rimanenti di questo televisore.",
+        "DEVICE_ACTIVATION_OPEN": "Mostra dettagli",
         "ANDROID_EXTERNAL_PLAYER": "Lettore esterno Android",
         "ANDROID_EXTERNAL_PLAYER_SETTINGS": "Impostazioni del lettore esterno",
         "ANDROID_LIBRARY_CONNECTION": "Gestisci la connessione alla libreria",
@@ -2784,7 +2787,11 @@
         "DOWNLOAD_RECOVERY": "Un file nella cartella dei download richiede attenzione"
     },
     "MANAGED_MODE": {
-        "ON_WEBSITE": "Le playlist sono gestite sul sito web. Ricerca di modifiche…",
-        "LOCKED": "Questa playlist è gestita sul sito web. Modificala o eliminala lì."
+        "TYPE_NOT_ALLOWED": "Su questo televisore si possono aggiungere solo playlist M3U (URL) e Xtream.",
+        "NOT_SAVED": "Impossibile salvare «{{name}}» nel tuo account. Controlla i dati e riprova.",
+        "LIMIT": "«{{name}}» non è stata aggiunta: questo televisore ha già il numero massimo di playlist.",
+        "REFRESH": "Aggiorna",
+        "REFRESH_STARTED": "Sincronizzazione delle playlist con il sito web…",
+        "BACKUP_OFF": "Il ripristino di un backup è disattivato su questo televisore. Aggiungi le playlist qui o sul sito web."
     }
 }

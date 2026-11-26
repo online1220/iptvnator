@@ -399,6 +399,9 @@
         "ANDROID_DEVICE": "Android-Gerät",
         "ANDROID_DEVICE_ADVANCED": "Erweiterte Geräteeinstellungen",
         "ANDROID_DEVICE_ADVANCED_DESCRIPTION": "Ändere das Android-Layout, sieh dir Diagnosen an oder setze die App-Daten zurück.",
+        "DEVICE_ACTIVATION": "Gerät und Aktivierung",
+        "DEVICE_ACTIVATION_DESCRIPTION": "MAC-Adresse, Geräteschlüssel, Abostatus und verbleibende Tage für diesen Fernseher.",
+        "DEVICE_ACTIVATION_OPEN": "Details anzeigen",
         "ANDROID_EXTERNAL_PLAYER": "Externer Android-Player",
         "ANDROID_EXTERNAL_PLAYER_SETTINGS": "Einstellungen des externen Players",
         "ANDROID_LIBRARY_CONNECTION": "Bibliotheksverbindung verwalten",
@@ -2784,7 +2787,11 @@
         "DOWNLOAD_RECOVERY": "Eine Datei im Download-Ordner braucht deine Aufmerksamkeit"
     },
     "MANAGED_MODE": {
-        "ON_WEBSITE": "Playlists werden auf der Website verwaltet. Änderungen werden gesucht…",
-        "LOCKED": "Diese Playlist wird auf der Website verwaltet. Ändere oder lösche sie dort."
+        "TYPE_NOT_ALLOWED": "Auf diesem Fernseher können nur M3U-URL- und Xtream-Playlists hinzugefügt werden.",
+        "NOT_SAVED": "„{{name}}“ konnte nicht in deinem Konto gespeichert werden. Prüfe die Angaben und versuche es erneut.",
+        "LIMIT": "„{{name}}“ wurde nicht hinzugefügt: Dieser Fernseher hat bereits die maximale Anzahl an Playlists.",
+        "REFRESH": "Aktualisieren",
+        "REFRESH_STARTED": "Playlists werden mit der Website synchronisiert…",
+        "BACKUP_OFF": "Das Wiederherstellen einer Sicherung ist auf diesem Fernseher deaktiviert. Füge Playlists hier oder auf der Website hinzu."
     }
 }

@@ -18,7 +18,7 @@ import {
     PlaylistStorageBackend,
     RuntimeCapabilitiesService,
     SourceActivityService,
-    isManagedPlaylist,
+    ManagedPlaylistOutboxService,
 } from '@iptvnator/services';
 import { XtreamSelectedCatalogRefreshService } from '@iptvnator/services/xtream-catalog-refresh';
 import {
@@ -68,6 +68,9 @@ export class PlaylistInfoSaver {
     private readonly runtime = inject(RuntimeCapabilitiesService);
     private readonly store = inject(Store);
     private readonly notifications = inject(NotificationService);
+    private readonly managedOutbox = inject(ManagedPlaylistOutboxService, {
+        optional: true,
+    });
     private readonly injector = inject(Injector);
     private readonly destroyRef = inject(DestroyRef);
     private readonly stalkerConnectionEditor = inject(
@@ -87,12 +90,6 @@ export class PlaylistInfoSaver {
         if (this.host.isSaving() || this.host.connectionTest.testing()) {
             return;
         }
-        // Managed mode: the website owns this playlist; the TV shows it read-only.
-        if (isManagedPlaylist(this.host.playlist)) {
-            this.notifications.info('MANAGED_MODE.LOCKED');
-            return;
-        }
-
         this.host.isSaving.set(true);
         this.host.sourceLoadFailed.set(false);
         if (this.dialogRef) {
@@ -241,6 +238,12 @@ export class PlaylistInfoSaver {
                         : {}),
                 })
             );
+            // Managed TV shell: the edit is queued for the website, latest
+            // change wins (M3U URL and Xtream only; a no-op elsewhere).
+            void this.managedOutbox?.save({
+                ...this.host.playlist,
+                ...normalizedPlaylist,
+            } as Playlist);
 
             // A new M3U source is fetched straight away, the same way a
             // manual refresh does, so favorites and settings are kept. Success

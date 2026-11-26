@@ -65,6 +65,13 @@ export const SETTINGS_SECTION_DEFINITIONS: readonly SettingsSectionDefinition[] 
             group: 'library',
         },
         {
+            id: 'device-activation',
+            navLabelKey: 'SETTINGS.DEVICE_ACTIVATION',
+            icon: 'vpn_key',
+            requires: ['managed-device'],
+            group: 'devices',
+        },
+        {
             id: 'android-device',
             navLabelKey: 'SETTINGS.ANDROID_DEVICE',
             icon: 'smartphone',

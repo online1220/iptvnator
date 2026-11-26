@@ -42,3 +42,4 @@ export * from './lib/server-access-token';
 export * from './lib/server-slow-start';
 export * from './lib/managed-mode/managed-mode';
 export * from './lib/managed-mode/managed-playlist-sync.service';
+export * from './lib/managed-mode/managed-playlist-outbox.service';

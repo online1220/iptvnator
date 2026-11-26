@@ -40,10 +40,13 @@ import {
 } from '@iptvnator/playlist/shared/util';
 import {
     injectTranslationTick,
+    isManagedShell,
+    postManagedCommand,
     RuntimeCapabilitiesService,
     SortService,
     SourceActivityService,
 } from '@iptvnator/services';
+import { NotificationService } from '@iptvnator/services/notifications';
 import {
     PlaylistUpdateState,
     sourceHealthType,
@@ -101,6 +104,7 @@ export class WorkspaceSourcesComponent {
     private readonly removal = inject(SourceRemovalService);
     private readonly viewState = inject(SourcesViewStateService);
     private readonly workspaceActions = inject(WORKSPACE_SHELL_ACTIONS);
+    private readonly notifications = inject(NotificationService);
     private readonly playback = inject(PORTAL_EXTERNAL_PLAYBACK, {
         optional: true,
     });
@@ -195,6 +199,14 @@ export class WorkspaceSourcesComponent {
 
     onAddPlaylist(type?: WorkspacePlaylistType): void {
         this.workspaceActions.openAddPlaylistDialog(type);
+    }
+
+    /** Managed TV shell: send queued changes and pull the website's list now. */
+    readonly managedShell = isManagedShell();
+
+    refreshFromWebsite(): void {
+        if (postManagedCommand('syncManaged'))
+            this.notifications.info('MANAGED_MODE.REFRESH_STARTED');
     }
 
     openCleanup(): void {

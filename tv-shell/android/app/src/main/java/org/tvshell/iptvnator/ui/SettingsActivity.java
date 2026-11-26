@@ -27,6 +27,8 @@ import org.tvshell.iptvnator.LayoutPolicy;
 import org.tvshell.iptvnator.Prefs;
 import org.tvshell.iptvnator.R;
 import org.tvshell.iptvnator.ShellApp;
+import org.tvshell.iptvnator.backend.managed.DeviceState;
+import org.tvshell.iptvnator.managed.ManagedDevice;
 import org.tvshell.iptvnator.server.TvShellServer;
 
 import java.util.List;
@@ -225,16 +227,43 @@ public class SettingsActivity extends Activity {
         ((TextView) findViewById(R.id.diagnostics)).setText(diagnostics());
         updateConnectionActions();
 
-        // Managed mode (Phase 3): playlists come only from the TV Player Manager site. The hosted
-        // library, pairing and QR controls are hidden and pairing links are ignored; the MAC,
-        // device key and status are one click away instead.
+        // Managed mode: playlists sync with the TV Player Manager site. The hosted library,
+        // pairing and QR controls are hidden and pairing links are ignored. Device and
+        // activation always shows the MAC, device key, status and days left.
         findViewById(tvDevice ? R.id.connection_section : R.id.phone_connection_card).setVisibility(View.GONE);
         findViewById(R.id.device_activation).setOnClickListener(v ->
             startActivity(new Intent(this, ActivationActivity.class).putExtra(ActivationActivity.EXTRA_INFO, true)));
-        if (!tvDevice && PhoneSection.fromKey(getIntent().getStringExtra(EXTRA_PHONE_SECTION)) != null) {
-            findViewById(R.id.phone_device_card).setVisibility(View.GONE);
+        findViewById(R.id.device_check).setOnClickListener(v -> checkDevice());
+        PhoneSection focused = tvDevice ? null : PhoneSection.fromKey(getIntent().getStringExtra(EXTRA_PHONE_SECTION));
+        if (focused != null && focused != PhoneSection.DEVICE) {
+            findViewById(R.id.phone_device_card).setVisibility(View.GONE); // a single focused section
         }
+        showDevice();
         if (tvDevice) done.requestFocus();
+    }
+
+    /** MAC, device key (from Keystore-encrypted storage), status and days left. */
+    private void showDevice() {
+        ManagedDevice device = ManagedDevice.get(this);
+        DeviceState.Decision d = device.summary();
+        String key = device.deviceKey();
+        ((TextView) findViewById(R.id.device_mac)).setText(getString(R.string.device_row, getString(R.string.activation_mac), device.mac()));
+        ((TextView) findViewById(R.id.device_key)).setText(getString(R.string.device_row, getString(R.string.activation_device_key),
+            key != null ? key : getString(R.string.device_key_missing)));
+        ((TextView) findViewById(R.id.device_status)).setText(getString(R.string.device_row, getString(R.string.device_status),
+            DeviceStatusText.status(this, d)));
+        ((TextView) findViewById(R.id.device_days)).setText(getString(R.string.device_row, getString(R.string.device_days_left),
+            DeviceStatusText.daysLeft(this, d)));
+    }
+
+    private void checkDevice() {
+        View check = findViewById(R.id.device_check);
+        check.setEnabled(false);
+        ManagedDevice.get(this).sync(result -> {
+            if (isFinishing() || isDestroyed()) return;
+            check.setEnabled(true);
+            showDevice();
+        });
     }
 
     private void applyPhoneSection(Intent intent) {
@@ -337,6 +366,7 @@ public class SettingsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (prefs != null) updateConnectionActions();
+        if (prefs != null) showDevice(); // the key may have been entered on the Activation screen
     }
 
     private void updateLayoutSettings() {

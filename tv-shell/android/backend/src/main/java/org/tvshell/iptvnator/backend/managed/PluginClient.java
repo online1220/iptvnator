@@ -50,6 +50,25 @@ public final class PluginClient implements ManagedSync.Api {
         return send("GET", "/config" + query, token, null);
     }
 
+    @Override
+    public ManagedSync.Reply createPlaylist(String token, Map<String, Object> body) throws IOException {
+        return send("POST", "/playlists", token, Json.write(body));
+    }
+
+    @Override
+    public ManagedSync.Reply updatePlaylist(String token, long id, Map<String, Object> body) throws IOException {
+        return send("PUT", "/playlists/" + id, token, Json.write(body));
+    }
+
+    /**
+     * {@code client_changed_at} goes in the query string: Android's HttpURLConnection refuses a
+     * body on DELETE, and WordPress reads either.
+     */
+    @Override
+    public ManagedSync.Reply deletePlaylist(String token, long id, long clientChangedAtMs) throws IOException {
+        return send("DELETE", "/playlists/" + id + "?client_changed_at=" + clientChangedAtMs, token, null);
+    }
+
     @SuppressWarnings("unchecked")
     private ManagedSync.Reply send(String method, String path, String token, String json) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(apiBase + path).openConnection();
@@ -86,7 +105,7 @@ public final class PluginClient implements ManagedSync.Api {
                     // An HTML error page from a proxy: status only.
                 }
             }
-            if (status >= 500 || (status == 200 && body == null)) throw new IOException("server error " + status);
+            if (status >= 500 || ((status == 200 || status == 201) && body == null)) throw new IOException("server error " + status);
             return new ManagedSync.Reply(status, body);
         } finally {
             connection.disconnect();

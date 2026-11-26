@@ -49,13 +49,16 @@ import org.tvshell.iptvnator.Prefs;
 import org.tvshell.iptvnator.R;
 import org.tvshell.iptvnator.ShellApp;
 import org.tvshell.iptvnator.backend.DiagnosticRedactor;
+import org.tvshell.iptvnator.backend.Json;
 import org.tvshell.iptvnator.backend.ShellSite;
 import org.tvshell.iptvnator.backend.managed.DeviceState;
+import org.tvshell.iptvnator.backend.managed.ManagedSync;
 import org.tvshell.iptvnator.managed.ManagedDevice;
 import org.tvshell.iptvnator.server.TvShellServer;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Full-screen WebView showing the bundled IPTVnator PWA from the embedded
@@ -183,9 +186,10 @@ public class MainActivity extends ComponentActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         managed = ManagedDevice.get(this);
-        // The Activation screen comes first for a new, expired, blocked or long-offline device, or
-        // one that needs its key; also when the task is restored straight into this Activity.
-        if (managed.cached().screen != DeviceState.Screen.PLAY || !managed.welcomed()) {
+        // The Activation screen comes first for a new, expired, blocked or long-offline device, one
+        // that needs its key, and at every launch during the trial; also when the task is restored
+        // straight into this Activity.
+        if (managed.mustShowActivation(managed.cached())) {
             gated = true;
             startActivity(new Intent(this, ActivationActivity.class));
             finish();
@@ -446,7 +450,11 @@ public class MainActivity extends ComponentActivity {
     }
 
     // ------------------------------------------------------------ managed mode
-    /** Calls /config (registering first if needed), then hands the playlists to the page or leaves for the Activation screen. */
+    /**
+     * Sends the TV's queued playlist changes and pulls the website's list (registering first if
+     * needed), then hands the list to the page or leaves for the Activation screen. Runs at
+     * launch, every 4 hours, on resume when due, on Refresh and after every change on the TV.
+     */
     void syncManaged() {
         handler.removeCallbacks(periodicSync);
         handler.postDelayed(periodicSync, ManagedDevice.SYNC_INTERVAL_MS);
@@ -458,20 +466,51 @@ public class MainActivity extends ComponentActivity {
                 finish();
                 return;
             }
-            pushManagedConfig();
+            pushManagedConfig(result.notices);
         });
     }
 
+    void pushManagedConfig() {
+        pushManagedConfig(null);
+    }
+
     /**
-     * Gives the page the synced playlists (the token and device key never reach JavaScript). Only
+     * Gives the page the TV's playlists (the token and device key never reach JavaScript). Only
      * the trusted main frame of the loopback origin runs this script.
      */
-    void pushManagedConfig() {
+    private void pushManagedConfig(List<ManagedSync.Notice> notices) {
         if (!pageReady || webView == null) return;
-        String payload = managed.webPayload();
+        String payload = managed.webPayload(notices);
         if (payload == null) return;
-        js("window.dispatchEvent(new CustomEvent('iptvnator:managed-config',{detail:JSON.parse("
-            + JSONObject.quote(payload) + ")}))");
+        dispatchManaged("iptvnator:managed-config", payload);
+    }
+
+    /** A playlist add or edit from the page: stored now, sent to the website by the sync. */
+    void saveManagedPlaylist(String requestId, String json) {
+        managed.save(json, problem -> answerManaged(requestId, problem));
+    }
+
+    /** A playlist delete from the page: hidden now, sent to the website by the sync. */
+    void deleteManagedPlaylist(String requestId, String pageId) {
+        managed.delete(pageId, problem -> answerManaged(requestId, problem));
+    }
+
+    private void answerManaged(String requestId, String problem) {
+        if (isFinishing() || isDestroyed() || !pageReady || webView == null) return;
+        Map<String, Object> answer = Json.object();
+        answer.put("requestId", requestId);
+        answer.put("ok", problem == null);
+        if (problem != null) answer.put("error", problem);
+        dispatchManaged("iptvnator:managed-result", Json.write(answer));
+        if (problem == null) {
+            pushManagedConfig(); // the page sees the TV's own list at once, also offline
+            syncManaged();
+        }
+    }
+
+    private void dispatchManaged(String event, String json) {
+        js("window.dispatchEvent(new CustomEvent(" + JSONObject.quote(event) + ",{detail:JSON.parse("
+            + JSONObject.quote(json) + ")}))");
     }
 
     void openActivation() {

@@ -4,8 +4,6 @@ import { Router } from '@angular/router';
 import { PORTAL_SHELL_ACTIONS } from '@iptvnator/portal/shared/util/tokens';
 import { LazyMatDialog } from '@iptvnator/ui/components/lazy-dialog';
 import { dialogSize } from '@iptvnator/ui/dialog/dialog-size';
-import { isManagedShell, postManagedCommand } from '@iptvnator/services';
-import { NotificationService } from '@iptvnator/services/notifications';
 import {
     WORKSPACE_SHELL_ACTIONS,
     WorkspaceAccountInfoData,
@@ -23,16 +21,8 @@ import {
 export class AppWorkspaceShellActionsService implements WorkspaceShellActions {
     private readonly lazyDialog = inject(LazyMatDialog);
     private readonly router = inject(Router);
-    private readonly notifications = inject(NotificationService);
 
     openAddPlaylistDialog(type?: WorkspacePlaylistType): void {
-        // Managed mode: sources are added on the website. Every Add entry point
-        // becomes "check the website now" (the same as Refresh).
-        if (isManagedShell()) {
-            postManagedCommand('syncManaged');
-            this.notifications.info('MANAGED_MODE.ON_WEBSITE');
-            return;
-        }
         this.openDialog(
             import('@iptvnator/playlist/import/feature'),
             (dialog, { AddPlaylistDialogComponent }) => {

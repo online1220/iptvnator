@@ -37,7 +37,7 @@ import {
 } from '@iptvnator/ui/components/radio-group';
 import { PlaylistType } from '@iptvnator/playlist/shared/ui';
 import { PlaylistActions } from '@iptvnator/m3u-state';
-import { EpgPreferencesService } from '@iptvnator/services';
+import { EpgPreferencesService, isManagedShell } from '@iptvnator/services';
 import {
     ProviderImportCandidate,
     SOURCE_TYPE_ICONS,
@@ -61,6 +61,9 @@ export interface PlaylistMethodOption {
     labelKey: string;
     subKey: string;
 }
+
+/** Methods the managed TV shell offers: sources with a web address only. */
+const MANAGED_METHODS: readonly PlaylistType[] = ['url', 'xtream'];
 
 /** The import form a picked auto-detect candidate prefills. */
 const METHOD_BY_CANDIDATE_KIND: Record<
@@ -154,44 +157,50 @@ export class AddPlaylistDialogComponent {
     // sentence-cased; the "Add via …" / "Add Xtreme Code" wording from the
     // old tab labels is redundant inside a dialog already titled "Add
     // playlist".
-    readonly methodOptions: PlaylistMethodOption[] = [
-        {
-            value: 'url',
-            icon: SOURCE_TYPE_ICONS['m3u-url'],
-            labelKey: 'HOME.ADD_PLAYLIST.METHOD_URL_LABEL',
-            subKey: 'HOME.ADD_PLAYLIST.METHOD_URL_SUB',
-        },
-        {
-            value: 'file',
-            icon: SOURCE_TYPE_ICONS['m3u-local'],
-            labelKey: 'HOME.ADD_PLAYLIST.METHOD_FILE_LABEL',
-            subKey: 'HOME.ADD_PLAYLIST.METHOD_FILE_SUB',
-        },
-        {
-            value: 'xtream',
-            icon: SOURCE_TYPE_ICONS.xtream,
-            labelKey: 'HOME.ADD_PLAYLIST.METHOD_XTREAM_LABEL',
-            subKey: 'HOME.ADD_PLAYLIST.METHOD_XTREAM_SUB',
-        },
-        {
-            value: 'stalker',
-            icon: SOURCE_TYPE_ICONS.stalker,
-            labelKey: 'HOME.ADD_PLAYLIST.METHOD_STALKER_LABEL',
-            subKey: 'HOME.ADD_PLAYLIST.METHOD_STALKER_SUB',
-        },
-        {
-            value: 'text',
-            icon: SOURCE_TYPE_ICONS['m3u-text'],
-            labelKey: 'HOME.ADD_PLAYLIST.METHOD_TEXT_LABEL',
-            subKey: 'HOME.ADD_PLAYLIST.METHOD_TEXT_SUB',
-        },
-        {
-            value: 'auto',
-            icon: 'auto_awesome',
-            labelKey: 'HOME.ADD_PLAYLIST.METHOD_AUTO_LABEL',
-            subKey: 'HOME.ADD_PLAYLIST.METHOD_AUTO_SUB',
-        },
-    ];
+    // Managed TV shell: only sources with a web address that the website can
+    // store (M3U URL and Xtream); file, text, Stalker and auto-detect are gone.
+    readonly methodOptions: PlaylistMethodOption[] = (
+        [
+            {
+                value: 'url',
+                icon: SOURCE_TYPE_ICONS['m3u-url'],
+                labelKey: 'HOME.ADD_PLAYLIST.METHOD_URL_LABEL',
+                subKey: 'HOME.ADD_PLAYLIST.METHOD_URL_SUB',
+            },
+            {
+                value: 'file',
+                icon: SOURCE_TYPE_ICONS['m3u-local'],
+                labelKey: 'HOME.ADD_PLAYLIST.METHOD_FILE_LABEL',
+                subKey: 'HOME.ADD_PLAYLIST.METHOD_FILE_SUB',
+            },
+            {
+                value: 'xtream',
+                icon: SOURCE_TYPE_ICONS.xtream,
+                labelKey: 'HOME.ADD_PLAYLIST.METHOD_XTREAM_LABEL',
+                subKey: 'HOME.ADD_PLAYLIST.METHOD_XTREAM_SUB',
+            },
+            {
+                value: 'stalker',
+                icon: SOURCE_TYPE_ICONS.stalker,
+                labelKey: 'HOME.ADD_PLAYLIST.METHOD_STALKER_LABEL',
+                subKey: 'HOME.ADD_PLAYLIST.METHOD_STALKER_SUB',
+            },
+            {
+                value: 'text',
+                icon: SOURCE_TYPE_ICONS['m3u-text'],
+                labelKey: 'HOME.ADD_PLAYLIST.METHOD_TEXT_LABEL',
+                subKey: 'HOME.ADD_PLAYLIST.METHOD_TEXT_SUB',
+            },
+            {
+                value: 'auto',
+                icon: 'auto_awesome',
+                labelKey: 'HOME.ADD_PLAYLIST.METHOD_AUTO_LABEL',
+                subKey: 'HOME.ADD_PLAYLIST.METHOD_AUTO_SUB',
+            },
+        ] as PlaylistMethodOption[]
+    ).filter(
+        (option) => !isManagedShell() || MANAGED_METHODS.includes(option.value)
+    );
 
     /**
      * Backwards-compatible alias. The template's @switch and the action
@@ -203,8 +212,12 @@ export class AddPlaylistDialogComponent {
     );
 
     constructor() {
-        if (this.data?.type) {
-            this.method.set(this.data.type);
+        const requested = this.data?.type;
+        if (
+            requested &&
+            this.methodOptions.some((option) => option.value === requested)
+        ) {
+            this.method.set(requested);
         }
         effect(() => {
             this.drafts.restore();
@@ -246,6 +259,9 @@ export class AddPlaylistDialogComponent {
      * charge of what actually gets persisted.
      */
     onCandidateSelected(candidate: UrlXtreamSuggestion, fromM3u = false): void {
+        const target = METHOD_BY_CANDIDATE_KIND[candidate.kind];
+        if (!this.methodOptions.some((option) => option.value === target))
+            return; // a method the managed TV shell does not offer
         this.pendingPrefill.set(candidate);
         this.selectMethod(METHOD_BY_CANDIDATE_KIND[candidate.kind]);
         this.drafts.discard(METHOD_BY_CANDIDATE_KIND[candidate.kind]);

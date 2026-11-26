@@ -12,8 +12,9 @@ import java.util.Map;
 import java.util.TimeZone;
 
 /**
- * The last good {@code GET /config} answer, with the device time it was received at. Kept
- * (encrypted) so the app can keep playing for the offline grace period.
+ * Status part of the last good {@code GET /config} answer, with the device time it was received
+ * at. Kept (encrypted) so the app can keep playing for the offline grace period. The playlists
+ * live in {@link PlaylistBook}; a Phase 3 snapshot still carries them as {@link #legacyPlaylists}.
  */
 public final class Snapshot {
 
@@ -23,17 +24,24 @@ public final class Snapshot {
     public final boolean lifetime;
     public final long serverTimeMs;      // server clock at the answer, 0 when unknown
     public final long syncedAtMs;        // device clock at the answer
-    public final List<Object> playlists; // as sent by the plugin (secrets included)
+    /** Playlists stored by Phase 3 builds, read once to seed the {@link PlaylistBook}; never written. */
+    public final List<Object> legacyPlaylists;
 
     public Snapshot(String status, long trialEndsAtMs, long expiresAtMs, boolean lifetime,
-                    long serverTimeMs, long syncedAtMs, List<Object> playlists) {
+                    long serverTimeMs, long syncedAtMs) {
+        this(status, trialEndsAtMs, expiresAtMs, lifetime, serverTimeMs, syncedAtMs, null);
+    }
+
+    private Snapshot(String status, long trialEndsAtMs, long expiresAtMs, boolean lifetime,
+                     long serverTimeMs, long syncedAtMs, List<Object> legacyPlaylists) {
         this.status = status == null ? "" : status;
         this.trialEndsAtMs = trialEndsAtMs;
         this.expiresAtMs = expiresAtMs;
         this.lifetime = lifetime;
         this.serverTimeMs = serverTimeMs;
         this.syncedAtMs = syncedAtMs;
-        this.playlists = playlists == null ? Collections.emptyList() : Collections.unmodifiableList(new ArrayList<>(playlists));
+        this.legacyPlaylists = legacyPlaylists == null ? Collections.emptyList()
+            : Collections.unmodifiableList(new ArrayList<>(legacyPlaylists));
     }
 
     /** Server clock minus device clock at sync time; corrects a TV whose clock is wrong. */
@@ -41,18 +49,25 @@ public final class Snapshot {
         return serverTimeMs > 0 ? serverTimeMs - syncedAtMs : 0;
     }
 
-    /** From a parsed /config body. */
-    @SuppressWarnings("unchecked")
+    /** Server clock estimate for a device time: what {@code client_changed_at} carries. */
+    public long serverTime(long deviceMs) {
+        return deviceMs + clockSkewMs();
+    }
+
+    /** True for trial and active: the website list may then replace the TV's copy. */
+    public boolean playable() {
+        return "trial".equals(status) || "active".equals(status);
+    }
+
+    /** From a parsed /config body (the playlists are merged separately). */
     public static Snapshot fromConfig(Map<String, Object> body, long nowMs) {
-        Object list = body.get("playlists");
         return new Snapshot(
             str(body.get("status")),
             iso(str(body.get("trial_ends_at"))),
             iso(str(body.get("expires_at"))),
             Boolean.TRUE.equals(body.get("lifetime")),
             iso(str(body.get("server_time"))),
-            nowMs,
-            list instanceof List ? (List<Object>) list : null);
+            nowMs);
     }
 
     public String toJson() {
@@ -63,7 +78,6 @@ public final class Snapshot {
         out.put("lifetime", lifetime);
         out.put("serverTimeMs", serverTimeMs);
         out.put("syncedAtMs", syncedAtMs);
-        out.put("playlists", new ArrayList<>(playlists));
         return Json.write(out);
     }
 
@@ -82,13 +96,6 @@ public final class Snapshot {
         } catch (RuntimeException e) {
             return null;
         }
-    }
-
-    /** What the web app receives: the playlists only, never the token or the device key. */
-    public String webPayload() {
-        Map<String, Object> out = Json.object();
-        out.put("playlists", new ArrayList<>(playlists));
-        return Json.write(out);
     }
 
     /** ISO 8601 UTC as the plugin sends it ({@code 2026-12-03T16:22:28Z}); 0 when absent or malformed. */

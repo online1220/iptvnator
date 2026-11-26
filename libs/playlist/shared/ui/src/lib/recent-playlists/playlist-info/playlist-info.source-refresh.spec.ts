@@ -7,6 +7,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { EpgRuntimeBridgeService } from '@iptvnator/epg/data-access';
 import {
     DatabaseService,
+    ManagedPlaylistOutboxService,
     PlaylistsService,
     PlaylistStorageBackend,
     RuntimeCapabilitiesService,
@@ -161,6 +162,31 @@ describe('PlaylistInfoComponent M3U source refresh guard', () => {
             undefined,
             SUCCESS_TOAST
         );
+    });
+
+    it('queues an edit for the website in the managed TV shell (no read-only lock)', async () => {
+        const save = jest.fn().mockResolvedValue('ok');
+        TestBed.overrideProvider(ManagedPlaylistOutboxService, {
+            useValue: { save },
+        });
+        createComponent();
+        component.playlist = { ...component.playlist, managed: true };
+        const url = 'https://new.example.com/list.m3u';
+
+        await component.saveChanges({
+            ...opened,
+            title: 'Renamed on the TV',
+            url,
+        });
+
+        expect(save).toHaveBeenCalledWith(
+            expect.objectContaining({
+                _id: 'm3u',
+                title: 'Renamed on the TV',
+                url,
+            })
+        );
+        expect(close).toHaveBeenCalled();
     });
 
     it('saves and refreshes a new source when nothing is running', async () => {

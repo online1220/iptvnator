@@ -316,6 +316,21 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
         fallbackId: 'parental-lock-enable',
     },
     {
+        id: 'device-activation',
+        section: 'device-activation',
+        labelKey: 'SETTINGS.DEVICE_ACTIVATION',
+        descriptionKey: 'SETTINGS.DEVICE_ACTIVATION_DESCRIPTION',
+        keywords: [
+            'MAC',
+            'device key',
+            'activation',
+            'trial',
+            'subscription',
+            'expiry',
+        ],
+        requires: ['managed-device'],
+    },
+    {
         id: 'android-device-advanced',
         section: 'android-device',
         labelKey: 'SETTINGS.ANDROID_DEVICE_ADVANCED',

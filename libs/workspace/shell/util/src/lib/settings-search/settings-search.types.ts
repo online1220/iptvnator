@@ -22,7 +22,9 @@ export type SettingsSearchRequirement =
     /** The PWA runs against self-hosted server storage. */
     | 'server-storage'
     /** Sources may come from a self-hosted library (off in the managed Android TV shell). */
-    | 'source-library';
+    | 'source-library'
+    /** The managed Android TV shell: MAC, device key and activation status. */
+    | 'managed-device';
 
 export type SettingsSearchCapabilities = Readonly<
     Record<SettingsSearchRequirement, boolean>

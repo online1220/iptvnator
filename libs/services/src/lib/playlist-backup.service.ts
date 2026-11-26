@@ -165,9 +165,11 @@ export class PlaylistBackupService {
         json: string,
         restoreFavorites?: BackupFavoriteRestorer
     ): Promise<PlaylistBackupImportSummary> {
-        // Managed mode: playlists come only from the website.
+        // Managed TV shell: a restore would bypass the website sync.
         if (isManagedShell()) {
-            return Promise.reject(new PlaylistBackupError('MANAGED_MODE.LOCKED'));
+            return Promise.reject(
+                new PlaylistBackupError('MANAGED_MODE.BACKUP_OFF')
+            );
         }
         const importResult = (this.backupImportTail ?? Promise.resolve()).then(
             () => this.executeImportBackup(json, restoreFavorites)

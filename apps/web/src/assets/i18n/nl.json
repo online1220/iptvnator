@@ -399,6 +399,9 @@
         "ANDROID_DEVICE": "Android-apparaat",
         "ANDROID_DEVICE_ADVANCED": "Geavanceerde apparaatinstellingen",
         "ANDROID_DEVICE_ADVANCED_DESCRIPTION": "Wijzig de Android-indeling, bekijk diagnostische gegevens of wis de app-gegevens.",
+        "DEVICE_ACTIVATION": "Apparaat en activering",
+        "DEVICE_ACTIVATION_DESCRIPTION": "MAC-adres, apparaatsleutel, abonnementsstatus en resterende dagen van deze tv.",
+        "DEVICE_ACTIVATION_OPEN": "Details tonen",
         "ANDROID_EXTERNAL_PLAYER": "Externe Android-speler",
         "ANDROID_EXTERNAL_PLAYER_SETTINGS": "Instellingen voor externe speler",
         "ANDROID_LIBRARY_CONNECTION": "Bibliotheekverbinding beheren",
@@ -2784,7 +2787,11 @@
         "DOWNLOAD_RECOVERY": "Een bestand in de downloadmap vraagt je aandacht"
     },
     "MANAGED_MODE": {
-        "ON_WEBSITE": "Afspeellijsten worden op de website beheerd. Zoeken naar wijzigingen…",
-        "LOCKED": "Deze afspeellijst wordt op de website beheerd. Wijzig of verwijder hem daar."
+        "TYPE_NOT_ALLOWED": "Op deze tv kun je alleen M3U-URL- en Xtream-afspeellijsten toevoegen.",
+        "NOT_SAVED": "“{{name}}” kon niet in je account worden opgeslagen. Controleer de gegevens en probeer het opnieuw.",
+        "LIMIT": "“{{name}}” is niet toegevoegd: deze tv heeft al het maximale aantal afspeellijsten.",
+        "REFRESH": "Vernieuwen",
+        "REFRESH_STARTED": "Afspeellijsten synchroniseren met de website…",
+        "BACKUP_OFF": "Een back-up terugzetten is uitgeschakeld op deze tv. Voeg afspeellijsten hier of op de website toe."
     }
 }

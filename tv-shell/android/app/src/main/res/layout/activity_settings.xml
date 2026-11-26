@@ -21,11 +21,16 @@
             android:textSize="26sp"
             android:textStyle="bold" />
 
-        <!-- Managed mode: MAC, device key and status (Activation screen). -->
+        <!-- Managed mode: Device and activation, always shown (values set by SettingsActivity). -->
         <TextView style="@style/SettingsSection" android:text="@string/device_activation" />
-        <TextView style="@style/SettingsHint" android:text="@string/device_activation_hint" />
+        <TextView android:id="@+id/device_mac" style="@style/SettingsHint" />
+        <TextView android:id="@+id/device_key" style="@style/SettingsHint" />
+        <TextView android:id="@+id/device_status" style="@style/SettingsHint" />
+        <TextView android:id="@+id/device_days" style="@style/SettingsHint" />
+        <Button android:id="@+id/device_check" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/activation_check_again" />
         <Button android:id="@+id/device_activation" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/device_activation" />
+            android:layout_height="wrap_content" android:text="@string/device_activation_open" />
 
         <!-- Hosted library and pairing: hidden in managed mode (SettingsActivity). -->
         <LinearLayout

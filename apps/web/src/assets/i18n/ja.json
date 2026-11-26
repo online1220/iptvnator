@@ -399,6 +399,9 @@
         "ANDROID_DEVICE": "Android デバイス",
         "ANDROID_DEVICE_ADVANCED": "デバイスの詳細設定",
         "ANDROID_DEVICE_ADVANCED_DESCRIPTION": "Android のレイアウトを変更したり、診断情報を表示したり、アプリのデータをリセットしたりできます。",
+        "DEVICE_ACTIVATION": "デバイスとアクティベーション",
+        "DEVICE_ACTIVATION_DESCRIPTION": "このテレビの MAC、デバイスキー、契約状況、残り日数。",
+        "DEVICE_ACTIVATION_OPEN": "詳細を表示",
         "ANDROID_EXTERNAL_PLAYER": "Android 外部プレーヤー",
         "ANDROID_EXTERNAL_PLAYER_SETTINGS": "外部プレーヤーの設定",
         "ANDROID_LIBRARY_CONNECTION": "ライブラリ接続を管理",
@@ -2784,7 +2787,11 @@
         "DOWNLOAD_RECOVERY": "ダウンロードフォルダー内のファイルに対応が必要です"
     },
     "MANAGED_MODE": {
-        "ON_WEBSITE": "プレイリストはウェブサイトで管理されています。変更を確認しています…",
-        "LOCKED": "このプレイリストはウェブサイトで管理されています。変更や削除はウェブサイトで行ってください。"
+        "TYPE_NOT_ALLOWED": "このテレビで追加できるのは M3U(URL)と Xtream のプレイリストだけです。",
+        "NOT_SAVED": "「{{name}}」をアカウントに保存できませんでした。内容を確認してもう一度お試しください。",
+        "LIMIT": "「{{name}}」は追加されませんでした。このテレビのプレイリスト数は上限に達しています。",
+        "REFRESH": "更新",
+        "REFRESH_STARTED": "ウェブサイトとプレイリストを同期しています…",
+        "BACKUP_OFF": "このテレビではバックアップの復元は使えません。プレイリストはここかウェブサイトで追加してください。"
     }
 }

@@ -1,0 +1,26 @@
+<section class="settings-group" id="device-activation">
+    <header class="settings-group__header">
+        <h2>{{ 'SETTINGS.DEVICE_ACTIVATION' | translate }}</h2>
+    </header>
+    <div class="settings-card">
+        <div class="setting-item" data-setting-id="device-activation">
+            <div class="setting-item__meta">
+                <h4>{{ 'SETTINGS.DEVICE_ACTIVATION' | translate }}</h4>
+                <p id="device-activation-description">
+                    {{ 'SETTINGS.DEVICE_ACTIVATION_DESCRIPTION' | translate }}
+                </p>
+            </div>
+            <div class="setting-item__control">
+                <button
+                    type="button"
+                    mat-flat-button
+                    aria-describedby="device-activation-description"
+                    data-test-id="device-activation-open"
+                    (click)="open()"
+                >
+                    {{ 'SETTINGS.DEVICE_ACTIVATION_OPEN' | translate }}
+                </button>
+            </div>
+        </div>
+    </div>
+</section>

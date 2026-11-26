@@ -99,19 +99,41 @@ final class TvShellBridge {
             case "connectLibrary":
                 if (args.size() == 2) activity.connectLibrary(stringAt(args, 1));
                 break;
-            // Managed mode (Phase 3). The page asks for the synced playlists, or a fresh sync
-            // (Refresh); the answer is a CustomEvent with the playlists only. The app token and
-            // the device key never reach the page.
+            // Managed mode. The page asks for the TV's playlists, or a fresh sync (Refresh); the
+            // answer is a CustomEvent with the playlists only. The page's own adds, edits and
+            // deletes are stored natively and synced with the website. The app token and the
+            // device key never reach the page.
             case "managedReady":
                 if (args.size() == 1) activity.pushManagedConfig();
                 break;
             case "syncManaged":
                 if (args.size() == 1) activity.syncManaged();
                 break;
+            case "managedSave": {
+                String requestId = stringAt(args, 1);
+                String change = stringAt(args, 2);
+                if (args.size() == 3 && validRequestId(requestId) && change != null) {
+                    activity.saveManagedPlaylist(requestId, change);
+                }
+                break;
+            }
+            case "managedDelete": {
+                String requestId = stringAt(args, 1);
+                String pageId = stringAt(args, 2);
+                if (args.size() == 3 && validRequestId(requestId) && pageId != null
+                    && pageId.matches("[A-Za-z0-9._:-]{1,100}")) {
+                    activity.deleteManagedPlaylist(requestId, pageId);
+                }
+                break;
+            }
             case "openActivation":
                 if (args.size() == 1) activity.openActivation();
                 break;
         }
+    }
+
+    private static boolean validRequestId(String id) {
+        return id != null && id.matches("[A-Za-z0-9-]{1,64}");
     }
 
     private static String stringAt(List<?> args, int index) {

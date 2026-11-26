@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phase 3: managed mode (TV Player Manager plugin). -->
+<!-- Managed mode (TV Player Manager plugin): activation, device status, two-way playlist sync. -->
 <resources>
     <string name="activation_title">Activate this TV</string>
     <string name="activation_mac">MAC</string>
@@ -7,9 +7,9 @@
     <string name="activation_website">Website</string>
     <string name="activation_checking">Checking…</string>
     <string name="activation_check_again">Check again</string>
-    <string name="activation_start">Start watching</string>
+    <string name="activation_start">Continue</string>
     <string name="activation_exit">Exit</string>
-    <string name="activation_play_help">Add or change your playlists at %1$s with the MAC and device key above. Then press Check again here, or Refresh in the app.</string>
+    <string name="activation_play_help">Add playlists in the app, or at %1$s with the MAC and device key above. Changes on either side reach the other.</string>
     <string name="activation_offline_grace">No internet connection. The app keeps working with your last playlists until %1$s.</string>
     <string name="activation_expired_title">Subscription expired</string>
     <string name="activation_expired_on">Expired on %1$s</string>
@@ -35,6 +35,23 @@
         <item quantity="one">Trial: %1$d day left</item>
         <item quantity="other">Trial: %1$d days left</item>
     </plurals>
+    <string name="status_trial">Trial</string>
+    <string name="status_active">Active</string>
+    <string name="status_unknown">Not activated yet</string>
+    <plurals name="status_days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <plurals name="days_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="days_unlimited">Unlimited</string>
     <string name="device_activation">Device and activation</string>
-    <string name="device_activation_hint">MAC, device key and subscription status. Playlists are managed on the website.</string>
+    <string name="device_activation_open">Open activation screen</string>
+    <!-- "MAC: 02:11:22:33:44:55" -->
+    <string name="device_row">%1$s: %2$s</string>
+    <string name="device_status">Status</string>
+    <string name="device_days_left">Days left</string>
+    <string name="device_key_missing">Enter it on the activation screen</string>
 </resources>

@@ -399,6 +399,9 @@
         "ANDROID_DEVICE": "Android 设备",
         "ANDROID_DEVICE_ADVANCED": "高级设备设置",
         "ANDROID_DEVICE_ADVANCED_DESCRIPTION": "更改 Android 布局、查看诊断信息或重置应用数据。",
+        "DEVICE_ACTIVATION": "设备与激活",
+        "DEVICE_ACTIVATION_DESCRIPTION": "此电视的 MAC、设备密钥、订阅状态和剩余天数。",
+        "DEVICE_ACTIVATION_OPEN": "查看详情",
         "ANDROID_EXTERNAL_PLAYER": "Android 外部播放器",
         "ANDROID_EXTERNAL_PLAYER_SETTINGS": "外部播放器设置",
         "ANDROID_LIBRARY_CONNECTION": "管理媒体库连接",
@@ -2784,7 +2787,11 @@
         "DOWNLOAD_RECOVERY": "下载文件夹中的一个文件需要处理"
     },
     "MANAGED_MODE": {
-        "ON_WEBSITE": "播放列表在网站上管理。正在检查更改…",
-        "LOCKED": "此播放列表在网站上管理。请在网站上修改或删除。"
+        "TYPE_NOT_ALLOWED": "此电视只能添加 M3U(URL)和 Xtream 播放列表。",
+        "NOT_SAVED": "无法将“{{name}}”保存到你的账户。请检查信息后重试。",
+        "LIMIT": "未添加“{{name}}”:此电视的播放列表已达上限。",
+        "REFRESH": "刷新",
+        "REFRESH_STARTED": "正在与网站同步播放列表…",
+        "BACKUP_OFF": "此电视已关闭备份恢复。请在此处或网站上添加播放列表。"
     }
 }

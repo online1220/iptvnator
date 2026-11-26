@@ -399,6 +399,9 @@
         "ANDROID_DEVICE": "Android cihazı",
         "ANDROID_DEVICE_ADVANCED": "Gelişmiş cihaz ayarları",
         "ANDROID_DEVICE_ADVANCED_DESCRIPTION": "Android düzenini değiştirin, tanılamayı görüntüleyin veya uygulama verilerini sıfırlayın.",
+        "DEVICE_ACTIVATION": "Cihaz ve etkinleştirme",
+        "DEVICE_ACTIVATION_DESCRIPTION": "Bu televizyonun MAC adresi, cihaz anahtarı, abonelik durumu ve kalan gün sayısı.",
+        "DEVICE_ACTIVATION_OPEN": "Ayrıntıları göster",
         "ANDROID_EXTERNAL_PLAYER": "Android harici oynatıcı",
         "ANDROID_EXTERNAL_PLAYER_SETTINGS": "Harici oynatıcı ayarları",
         "ANDROID_LIBRARY_CONNECTION": "Kitaplık bağlantısını yönet",
@@ -2784,7 +2787,11 @@
         "DOWNLOAD_RECOVERY": "İndirme klasöründeki bir dosya ilgi bekliyor"
     },
     "MANAGED_MODE": {
-        "ON_WEBSITE": "Oynatma listeleri web sitesinden yönetilir. Değişiklikler denetleniyor…",
-        "LOCKED": "Bu oynatma listesi web sitesinden yönetilir. Orada değiştirin veya silin."
+        "TYPE_NOT_ALLOWED": "Bu televizyona yalnızca M3U URL ve Xtream oynatma listeleri eklenebilir.",
+        "NOT_SAVED": "“{{name}}” hesabınıza kaydedilemedi. Bilgileri kontrol edip yeniden deneyin.",
+        "LIMIT": "“{{name}}” eklenmedi: bu televizyonda izin verilen en fazla liste zaten var.",
+        "REFRESH": "Yenile",
+        "REFRESH_STARTED": "Listeler web sitesiyle eşitleniyor…",
+        "BACKUP_OFF": "Bu televizyonda yedek geri yükleme kapalı. Listeleri burada veya web sitesinde ekleyin."
     }
 }

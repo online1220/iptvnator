@@ -10,6 +10,7 @@ import { PlaylistMeta } from '@iptvnator/shared/interfaces';
 import { DatabaseService } from './database-electron.service';
 import { PlaylistDeleteActionService } from './playlist-delete-action.service';
 import { PlaylistsService } from './playlists.service';
+import { ManagedPlaylistOutboxService } from './managed-mode/managed-playlist-outbox.service';
 import { RuntimeCapabilitiesService } from './runtime-capabilities.service';
 
 describe('PlaylistDeleteActionService', () => {
@@ -90,6 +91,32 @@ describe('PlaylistDeleteActionService', () => {
         await expect(createService().deletePlaylist(playlist)).resolves.toBe(
             false
         );
+    });
+
+    it('in the managed TV shell, queues the delete for the website before the local delete', async () => {
+        const order: string[] = [];
+        const outbox = {
+            delete: jest.fn(async () => {
+                order.push('queued');
+                return 'ok';
+            }),
+        };
+        playlistsService.deletePlaylist.mockImplementation(() => {
+            order.push('deleted');
+            return of({ success: true });
+        });
+        const shellInjector = createEnvironmentInjector(
+            [{ provide: ManagedPlaylistOutboxService, useValue: outbox }],
+            injector
+        );
+        const service = runInInjectionContext(
+            shellInjector,
+            () => new PlaylistDeleteActionService()
+        );
+        await expect(service.deletePlaylist(playlist)).resolves.toBe(true);
+        expect(outbox.delete).toHaveBeenCalledWith('playlist-1');
+        expect(order).toEqual(['queued', 'deleted']);
+        shellInjector.destroy();
     });
 
     it('deletes browser playlists through PlaylistsService', async () => {

@@ -8,6 +8,18 @@
                 }}</span>
             </div>
             <div class="sources-header__actions">
+                @if (managedShell) {
+                    <button
+                        mat-flat-button
+                        type="button"
+                        class="sources-action managed-refresh"
+                        data-test-id="managed-refresh"
+                        (click)="refreshFromWebsite()"
+                    >
+                        <mat-icon>sync</mat-icon>
+                        <span>{{ 'MANAGED_MODE.REFRESH' | translate }}</span>
+                    </button>
+                }
                 @if (canCleanSources()) {
                     <button
                         mat-flat-button

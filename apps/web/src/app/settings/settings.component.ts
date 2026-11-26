@@ -45,6 +45,7 @@ import { BUILD_COMMIT } from '../../environments/build-commit';
 import { shouldEnableServiceWorker } from '../services/runtime-config';
 import { SettingsAboutSectionComponent } from './settings-about-section.component';
 import { SettingsAndroidDeviceSectionComponent } from './settings-android-device-section.component';
+import { SettingsDeviceActivationSectionComponent } from './settings-device-activation-section.component';
 import { SettingsAppUpdateFacade } from './settings-app-update.facade';
 import { SettingsBackupSectionComponent } from './settings-backup-section.component';
 import {
@@ -117,6 +118,7 @@ import { SettingsSnackbarService } from './settings-snackbar.service';
         TranslateModule,
         SettingsAboutSectionComponent,
         SettingsAndroidDeviceSectionComponent,
+        SettingsDeviceActivationSectionComponent,
         SettingsBackupSectionComponent,
         SettingsDashboardSectionComponent,
         SettingsEpgSectionComponent,
@@ -265,6 +267,7 @@ export class SettingsComponent
         supportsServerStorage: this.supportsServerStorage,
         supportsAndroidSettings: !!this.androidSettingsControls,
         supportsSourceLibrary: !isManagedShell(),
+        supportsManagedDevice: isManagedShell(),
     });
 
     get sectionNav(): SettingsSection[] {

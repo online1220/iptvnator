@@ -399,6 +399,9 @@
         "ANDROID_DEVICE": "Dispositivo Android",
         "ANDROID_DEVICE_ADVANCED": "Definições avançadas do dispositivo",
         "ANDROID_DEVICE_ADVANCED_DESCRIPTION": "Altere o esquema do Android, consulte os diagnósticos ou reponha os dados da aplicação.",
+        "DEVICE_ACTIVATION": "Dispositivo e ativação",
+        "DEVICE_ACTIVATION_DESCRIPTION": "MAC, chave do dispositivo, estado da subscrição e dias restantes desta TV.",
+        "DEVICE_ACTIVATION_OPEN": "Ver detalhes",
         "ANDROID_EXTERNAL_PLAYER": "Leitor externo Android",
         "ANDROID_EXTERNAL_PLAYER_SETTINGS": "Definições do leitor externo",
         "ANDROID_LIBRARY_CONNECTION": "Gerir ligação à biblioteca",
@@ -2784,7 +2787,11 @@
         "DOWNLOAD_RECOVERY": "Um ficheiro na pasta de transferências precisa de atenção"
     },
     "MANAGED_MODE": {
-        "ON_WEBSITE": "As listas de reprodução são geridas no site. A verificar alterações…",
-        "LOCKED": "Esta lista de reprodução é gerida no site. Altere-a ou elimine-a lá."
+        "TYPE_NOT_ALLOWED": "Nesta TV só é possível adicionar listas M3U (URL) e Xtream.",
+        "NOT_SAVED": "Não foi possível guardar «{{name}}» na sua conta. Verifique os dados e tente novamente.",
+        "LIMIT": "«{{name}}» não foi adicionada: esta TV já tem o máximo de listas permitido.",
+        "REFRESH": "Atualizar",
+        "REFRESH_STARTED": "A sincronizar as listas com o site…",
+        "BACKUP_OFF": "O restauro de cópias de segurança está desativado nesta TV. Adicione listas aqui ou no site."
     }
 }

@@ -399,6 +399,9 @@
         "ANDROID_DEVICE": "جهاز Android",
         "ANDROID_DEVICE_ADVANCED": "إعدادات Android المتقدمة",
         "ANDROID_DEVICE_ADVANCED_DESCRIPTION": "بدّل تخطيط Android، شوف التشخيصات، ولا عاود ضبط بيانات التطبيق.",
+        "DEVICE_ACTIVATION": "الجهاز والتفعيل",
+        "DEVICE_ACTIVATION_DESCRIPTION": "عنوان MAC، ساروت الجهاز، حالة الاشتراك والأيام اللي بقات لهاد التلفزة.",
+        "DEVICE_ACTIVATION_OPEN": "شوف التفاصيل",
         "ANDROID_EXTERNAL_PLAYER": "مشغّل Android خارجي",
         "ANDROID_EXTERNAL_PLAYER_SETTINGS": "إعدادات المشغّل الخارجي",
         "ANDROID_LIBRARY_CONNECTION": "تدبير اتصال المكتبة",
@@ -2784,7 +2787,11 @@
         "DOWNLOAD_RECOVERY": "فيشي فدوسي التحميلات خاصو الانتباه"
     },
     "MANAGED_MODE": {
-        "ON_WEBSITE": "اللوائح كيتسيّرو من الموقع. كنشوفو واش كاين شي تبديل…",
-        "LOCKED": "هاد اللائحة كتسيّر من الموقع. بدّلها ولا مسحها تما."
+        "TYPE_NOT_ALLOWED": "ف هاد التلفزة تقدر تزيد غير لوائح M3U (رابط) و Xtream.",
+        "NOT_SAVED": "ما قدرناش نحفظو «{{name}}» ف الحساب ديالك. شوف المعلومات وعاود جرب.",
+        "LIMIT": "ما تزادتش «{{name}}»: هاد التلفزة فيها ديجا العدد الأقصى ديال اللوائح.",
+        "REFRESH": "جدد",
+        "REFRESH_STARTED": "كنزامنو اللوائح مع الموقع…",
+        "BACKUP_OFF": "استرجاع النسخة الاحتياطية مسدود ف هاد التلفزة. زيد اللوائح هنا ولا ف الموقع."
     }
 }

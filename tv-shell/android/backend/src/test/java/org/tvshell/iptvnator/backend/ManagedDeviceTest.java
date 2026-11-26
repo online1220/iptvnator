@@ -22,9 +22,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
-/** Phase 3: device ID, status decisions, offline grace, registration and reinstall flows. */
+/** Device ID, status decisions, offline grace, registration and reinstall flows (Phase 3). */
 public class ManagedDeviceTest {
 
     private static final long DAY = DeviceState.DAY_MS;
@@ -113,7 +114,7 @@ public class ManagedDeviceTest {
     public void testServerClockCorrectsWrongTvClock() {
         // The TV clock is 10 days slow; the server said the trial ends in 2 days of server time.
         long serverNow = NOW + 10 * DAY;
-        Snapshot last = new Snapshot("trial", serverNow + 2 * DAY, 0, false, serverNow, NOW, null);
+        Snapshot last = new Snapshot("trial", serverNow + 2 * DAY, 0, false, serverNow, NOW);
         DeviceState.Decision d = DeviceState.decide(last, true, NOW);
         assertEquals("days left by server clock", 2L, d.daysLeft);
         assertEquals("ends by server clock", Screen.EXPIRED, DeviceState.decide(last, false, NOW + 3 * DAY).screen);
@@ -132,12 +133,12 @@ public class ManagedDeviceTest {
         assertEquals("status", "trial", s.status);
         assertEquals("trial end", 1796314948000L, s.trialEndsAtMs);
         assertEquals("server time", 1795710148000L, s.serverTimeMs);
-        assertEquals("playlists", 1, s.playlists.size());
+        assertTrue("playlists are not part of the snapshot", s.legacyPlaylists.isEmpty());
         Snapshot back = Snapshot.fromJson(s.toJson());
         assertEquals("round trip status", s.status, back.status);
         assertEquals("round trip synced", s.syncedAtMs, back.syncedAtMs);
-        assertEquals("round trip playlists", Json.write(s.playlists), Json.write(back.playlists));
-        assertTrue("web payload has no token", !s.webPayload().contains("token"));
+        assertTrue("no playlists written", !s.toJson().contains("playlists"));
+        assertEquals("server clock for a device time", 1795710148000L + 5000, s.serverTime(NOW + 5000));
         assertEquals("garbage", null, Snapshot.fromJson("not json"));
     }
 
@@ -228,7 +229,7 @@ public class ManagedDeviceTest {
         ManagedSync.Result r = sync.sync(MAC, "0.1.0", NOW + 5 * DAY);
         assertEquals("offline, plays", Screen.PLAY, r.decision.screen);
         assertTrue("offline flag", r.decision.offline);
-        assertEquals("playlists kept", 1, storage.snapshot.playlists.size());
+        assertEquals("playlists kept", 1, sync.pageList().size());
         r = sync.sync(MAC, "0.1.0", NOW + 8 * DAY);
         assertEquals("offline too long", Screen.OFFLINE, r.decision.screen);
         plugin.down = false;
@@ -291,7 +292,7 @@ public class ManagedDeviceTest {
     // ------------------------------------------------------------------ helpers
 
     private static Snapshot snapshot(String status, long trialEnds, long expires, boolean lifetime, long syncedAt) {
-        return new Snapshot(status, trialEnds, expires, lifetime, 0, syncedAt, Arrays.<Object>asList(playlist(1, "Main")));
+        return new Snapshot(status, trialEnds, expires, lifetime, 0, syncedAt);
     }
 
     private static Map<String, Object> playlist(int id, String name) {
@@ -331,15 +332,33 @@ public class ManagedDeviceTest {
         exchange.close();
     }
 
-    /** Behaves like the plugin's /register and /config for one or more MACs. */
+
+    /**
+     * Behaves like the plugin's /register, /config and /playlists for one or more MACs: server
+     * clock in whole seconds, client_id idempotency, latest change wins (409 with the server's
+     * version), tombstones, the playlist limit, and no credentials for expired or blocked devices.
+     */
     static final class FakePlugin implements ManagedSync.Api {
         final Map<String, String> keys = new HashMap<>();
         final Map<String, String> tokens = new HashMap<>();
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        final List<String> calls = new ArrayList<>();
         int created;
         int counter;
+        int nextId = 1;
+        int limit = 5;
+        long serverNowMs = NOW;
         String status = "trial";
         boolean down;
         boolean locked;
+        /** The next POST is stored but its answer never reaches the TV. */
+        boolean loseNextCreateAnswer;
+        /** After that lost answer the network drops, so the same sync cannot read the config. */
+        boolean downAfterLostAnswer;
+
+        FakePlugin() {
+            website("Main", "http://provider.example/get.php?username=u&password=p");
+        }
 
         String tokenFor(String mac) {
             return tokens.get(mac);
@@ -355,6 +374,63 @@ public class ManagedDeviceTest {
             while (t.length() + n.length() < 64) t.append('a');
             return t.append(n).toString();
         }
+
+        long nowSec() {
+            return serverNowMs / 1000;
+        }
+
+        // ---------------------------------------------------------- the website side
+
+        Map<String, Object> website(String name, String url) {
+            Map<String, Object> row = new HashMap<>();
+            row.put("id", (long) nextId++);
+            row.put("name", name);
+            row.put("type", "m3u");
+            row.put("url", url);
+            row.put("position", (long) live().size());
+            row.put("source", "website");
+            row.put("updated_at", nowSec());
+            rows.add(row);
+            return row;
+        }
+
+        void websiteRename(long id, String name) {
+            Map<String, Object> row = row(id);
+            row.put("name", name);
+            row.put("updated_at", nowSec());
+        }
+
+        void websiteDelete(long id) {
+            tombstone(row(id));
+        }
+
+        Map<String, Object> row(long id) {
+            for (Map<String, Object> r : rows) if (((Number) r.get("id")).longValue() == id) return r;
+            return null;
+        }
+
+        Map<String, Object> byName(String name) {
+            for (Map<String, Object> r : live()) if (name.equals(r.get("name"))) return r;
+            return null;
+        }
+
+        List<Map<String, Object>> live() {
+            List<Map<String, Object>> out = new ArrayList<>();
+            for (Map<String, Object> r : rows) if (!Boolean.TRUE.equals(r.get("deleted"))) out.add(r);
+            return out;
+        }
+
+        private void tombstone(Map<String, Object> row) {
+            row.put("deleted", true);
+            for (String secret : new String[] {"name", "url", "server", "username", "password", "epg_url"}) row.remove(secret);
+            row.put("updated_at", nowSec());
+        }
+
+        private boolean plays() {
+            return "trial".equals(status) || "active".equals(status);
+        }
+
+        // ---------------------------------------------------------- the app API
 
         @Override
         public ManagedSync.Reply register(String mac, String appVersion, String key) throws IOException {
@@ -386,12 +462,127 @@ public class ManagedDeviceTest {
         @Override
         public ManagedSync.Reply config(String token, String appVersion) throws IOException {
             if (down) throw new IOException("offline");
-            if (token == null || !tokens.containsValue(token)) return reply(401, "tvpm_invalid_token");
-            boolean plays = "trial".equals(status) || "active".equals(status);
-            Map<String, Object> body = config(status,
-                "2027-01-01T00:00:00Z", "active".equals(status) ? "2030-01-01T00:00:00Z" : null, playlist(1, "Main"));
-            if (!plays) body.put("playlists", new ArrayList<Object>()); // like the plugin: no credentials
+            if (!valid(token)) return reply(401, "tvpm_invalid_token");
+            Map<String, Object> body = new HashMap<>();
+            body.put("status", status);
+            body.put("trial_ends_at", "2027-01-01T00:00:00Z");
+            body.put("expires_at", "active".equals(status) ? "2030-01-01T00:00:00Z" : null);
+            body.put("lifetime", false);
+            body.put("server_time", iso(serverNowMs));
+            List<Object> list = new ArrayList<>();
+            if (plays()) { // like the plugin: expired and blocked devices get no credentials
+                List<Map<String, Object>> liveRows = live();
+                liveRows.sort((a, b) -> Long.compare(((Number) a.get("position")).longValue(), ((Number) b.get("position")).longValue()));
+                for (Map<String, Object> r : liveRows) list.add(full(r));
+                for (Map<String, Object> r : rows) if (Boolean.TRUE.equals(r.get("deleted"))) list.add(full(r));
+            }
+            body.put("playlists", list);
             return new ManagedSync.Reply(200, body);
+        }
+
+        @Override
+        public ManagedSync.Reply createPlaylist(String token, Map<String, Object> body) throws IOException {
+            ManagedSync.Reply denied = writeCheck(token);
+            if (denied != null) return denied;
+            String clientId = (String) body.get("client_id");
+            calls.add("POST " + clientId);
+            for (Map<String, Object> r : rows) {
+                if (clientId != null && clientId.equalsIgnoreCase((String) r.get("client_id"))) return answer(200, r);
+            }
+            if (live().size() >= limit) return reply(409, "tvpm_playlist_limit");
+            if (!(body.get("name") instanceof String)) return reply(400, "tvpm_invalid_playlist");
+            Map<String, Object> row = new HashMap<>(body);
+            row.put("id", (long) nextId++);
+            row.put("client_id", clientId == null ? null : clientId.toLowerCase(Locale.ROOT));
+            row.put("position", (long) rows.size());
+            row.put("source", "tv");
+            row.put("updated_at", nowSec());
+            rows.add(row);
+            if (loseNextCreateAnswer) {
+                loseNextCreateAnswer = false;
+                if (downAfterLostAnswer) down = true;
+                throw new IOException("answer lost");
+            }
+            return answer(201, row);
+        }
+
+        @Override
+        public ManagedSync.Reply updatePlaylist(String token, long id, Map<String, Object> body) throws IOException {
+            ManagedSync.Reply denied = writeCheck(token);
+            if (denied != null) return denied;
+            calls.add("PUT " + id + " " + body.get("name"));
+            Map<String, Object> row = row(id);
+            if (row == null) return reply(404, "tvpm_playlist_not_found");
+            ManagedSync.Reply conflict = conflict(row, ((Number) body.get("client_changed_at")).longValue());
+            if (conflict != null) return conflict;
+            if (Boolean.TRUE.equals(row.get("deleted"))) {
+                if (live().size() >= limit) return reply(409, "tvpm_playlist_limit");
+                row.remove("deleted");
+            }
+            for (String field : new String[] {"name", "type", "url", "server", "username", "password", "epg_url"}) {
+                if (body.containsKey(field)) row.put(field, body.get(field));
+            }
+            if (Boolean.TRUE.equals(body.get("epg_clear"))) row.remove("epg_url");
+            row.put("updated_at", nowSec());
+            return answer(200, row);
+        }
+
+        @Override
+        public ManagedSync.Reply deletePlaylist(String token, long id, long clientChangedAtMs) throws IOException {
+            ManagedSync.Reply denied = writeCheck(token);
+            if (denied != null) return denied;
+            calls.add("DELETE " + id);
+            Map<String, Object> row = row(id);
+            if (row == null) return reply(404, "tvpm_playlist_not_found");
+            ManagedSync.Reply conflict = conflict(row, clientChangedAtMs);
+            if (conflict != null) return conflict;
+            if (!Boolean.TRUE.equals(row.get("deleted"))) tombstone(row);
+            return answer(200, row);
+        }
+
+        private ManagedSync.Reply writeCheck(String token) throws IOException {
+            if (down) throw new IOException("offline");
+            if (!valid(token)) return reply(401, "tvpm_invalid_token");
+            if (!plays()) return reply(403, "tvpm_device_inactive");
+            return null;
+        }
+
+        /** Latest change wins: the TV time is clamped to the server's now and compared in seconds. */
+        private ManagedSync.Reply conflict(Map<String, Object> row, long clientMs) {
+            long client = Math.min(clientMs / 1000, nowSec());
+            if (client >= ((Number) row.get("updated_at")).longValue()) return null;
+            Map<String, Object> data = new HashMap<>();
+            data.put("status", 409);
+            data.put("playlist", masked(row));
+            Map<String, Object> body = new HashMap<>();
+            body.put("code", "tvpm_conflict");
+            body.put("data", data);
+            return new ManagedSync.Reply(409, body);
+        }
+
+        private boolean valid(String token) {
+            return token != null && tokens.containsValue(token);
+        }
+
+        private Map<String, Object> full(Map<String, Object> row) {
+            Map<String, Object> out = new HashMap<>(row);
+            out.put("updated_at", iso(((Number) row.get("updated_at")).longValue() * 1000));
+            if (out.get("client_id") == null) out.remove("client_id");
+            return out;
+        }
+
+        private Map<String, Object> masked(Map<String, Object> row) {
+            Map<String, Object> out = full(row);
+            out.remove("password");
+            out.remove("url");
+            return out;
+        }
+
+        private ManagedSync.Reply answer(int status, Map<String, Object> row) {
+            Map<String, Object> body = new HashMap<>();
+            body.put("playlist", masked(row));
+            body.put("server_time", iso(serverNowMs));
+            return new ManagedSync.Reply(status, body);
         }
 
         private static ManagedSync.Reply reply(int status, String code) {
@@ -400,8 +591,10 @@ public class ManagedDeviceTest {
             return new ManagedSync.Reply(status, body);
         }
 
-        private static Map<String, Object> config(String status, String trialEnds, String expires, Map<String, Object> playlist) {
-            return ManagedDeviceTest.config(status, trialEnds, expires, playlist);
+        static String iso(long ms) {
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT);
+            f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            return f.format(new java.util.Date(ms));
         }
     }
 
@@ -410,6 +603,7 @@ public class ManagedDeviceTest {
         String key;
         Snapshot snapshot;
         boolean needsKey;
+        String playlists;
 
         @Override public String token() { return token; }
         @Override public String deviceKey() { return key; }
@@ -419,5 +613,7 @@ public class ManagedDeviceTest {
         @Override public void saveSnapshot(Snapshot snapshot) { this.snapshot = snapshot; }
         @Override public boolean needsKey() { return needsKey; }
         @Override public void setNeedsKey(boolean needsKey) { this.needsKey = needsKey; }
+        @Override public String playlists() { return playlists; }
+        @Override public void savePlaylists(String json) { playlists = json; }
     }
 }
