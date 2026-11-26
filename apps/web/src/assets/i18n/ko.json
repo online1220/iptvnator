@@ -2782,5 +2782,9 @@
         "CLEAR_COLLECTION": "이 목록만 바뀌며 소스는 그대로입니다",
         "CLEAR_FINISHED_DOWNLOADS": "완료된 항목을 목록에서 제거합니다",
         "DOWNLOAD_RECOVERY": "다운로드 폴더의 파일을 확인해야 합니다"
+    },
+    "MANAGED_MODE": {
+        "ON_WEBSITE": "재생목록은 웹사이트에서 관리됩니다. 변경 사항을 확인하는 중…",
+        "LOCKED": "이 재생목록은 웹사이트에서 관리됩니다. 웹사이트에서 수정하거나 삭제하세요."
     }
 }

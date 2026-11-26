@@ -22,6 +22,12 @@ export interface Playlist {
     sourceSyncRevision?: string;
     /** Retry an accepted URL definition whose local channel download failed. */
     sourceSyncPending?: boolean;
+    /**
+     * Managed mode (Android TV shell): the playlist comes from the TV Player
+     * Manager website. The app replaces it on every sync and the user cannot
+     * edit or delete it on the TV.
+     */
+    managed?: boolean;
     _id: string;
     title: string;
     filename?: string;

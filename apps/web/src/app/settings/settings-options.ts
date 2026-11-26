@@ -170,6 +170,8 @@ export interface SettingsSectionVisibility {
     supportsRemoteControl: boolean;
     supportsServerStorage: boolean;
     supportsAndroidSettings?: boolean;
+    /** False in the managed Android TV shell: playlists come only from the website. */
+    supportsSourceLibrary?: boolean;
 }
 
 export function buildSettingsSectionNavItems({
@@ -177,12 +179,14 @@ export function buildSettingsSectionNavItems({
     supportsRemoteControl,
     supportsServerStorage,
     supportsAndroidSettings = false,
+    supportsSourceLibrary = true,
 }: SettingsSectionVisibility): SettingsSection[] {
     const capabilities = {
         'epg-display': supportsEpg,
         'remote-control': supportsRemoteControl,
         'server-storage': supportsServerStorage,
         'android-settings': supportsAndroidSettings,
+        'source-library': supportsSourceLibrary,
     };
     return SETTINGS_SECTION_DEFINITIONS.map((section) => ({
         id: section.id,

@@ -19,6 +19,19 @@ android {
         versionCode = Integer.parseInt(System.getenv('TVSHELL_VERSION_CODE') ?: '1')
         versionName '0.1.0'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+
+        // The TV Player Manager site the app registers with and syncs from (Phase 3).
+        // One setting: `tvpmServerUrl` in tv-shell/android/gradle.properties, or the
+        // TVPM_SERVER_URL environment variable (CI: repository variable), which wins.
+        def tvpmServerUrl = (System.getenv('TVPM_SERVER_URL') ?: project.findProperty('tvpmServerUrl') ?: 'https://example.com').toString().trim()
+        if (!(tvpmServerUrl ==~ /https?:\/\/[A-Za-z0-9.\-]+(:\d+)?(\/[A-Za-z0-9._~\-\/]*)?/)) {
+            throw new GradleException("tvpmServerUrl must be an http(s) site address, got: " + tvpmServerUrl)
+        }
+        buildConfigField 'String', 'TVPM_SERVER_URL', "\"${tvpmServerUrl}\""
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     // Optional release signing: set the four TVSHELL_* environment variables

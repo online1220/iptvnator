@@ -2782,5 +2782,9 @@
         "CLEAR_COLLECTION": "只有此列表会改变，源保持不变",
         "CLEAR_FINISHED_DOWNLOADS": "从列表中移除已完成的条目",
         "DOWNLOAD_RECOVERY": "下载文件夹中的一个文件需要处理"
+    },
+    "MANAGED_MODE": {
+        "ON_WEBSITE": "播放列表在网站上管理。正在检查更改…",
+        "LOCKED": "此播放列表在网站上管理。请在网站上修改或删除。"
     }
 }

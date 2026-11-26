@@ -2782,5 +2782,9 @@
         "CLEAR_COLLECTION": "Solo cambia esta lista; tus fuentes se mantienen",
         "CLEAR_FINISHED_DOWNLOADS": "Quita de la lista las entradas terminadas",
         "DOWNLOAD_RECOVERY": "Un archivo de la carpeta de descargas requiere atención"
+    },
+    "MANAGED_MODE": {
+        "ON_WEBSITE": "Las listas se gestionan en el sitio web. Buscando cambios…",
+        "LOCKED": "Esta lista se gestiona en el sitio web. Modifícala o elimínala allí."
     }
 }

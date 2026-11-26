@@ -18,6 +18,7 @@ import {
     PlaylistStorageBackend,
     RuntimeCapabilitiesService,
     SourceActivityService,
+    isManagedPlaylist,
 } from '@iptvnator/services';
 import { XtreamSelectedCatalogRefreshService } from '@iptvnator/services/xtream-catalog-refresh';
 import {
@@ -84,6 +85,11 @@ export class PlaylistInfoSaver {
 
     async saveChanges(playlist: PlaylistMeta): Promise<void> {
         if (this.host.isSaving() || this.host.connectionTest.testing()) {
+            return;
+        }
+        // Managed mode: the website owns this playlist; the TV shows it read-only.
+        if (isManagedPlaylist(this.host.playlist)) {
+            this.notifications.info('MANAGED_MODE.LOCKED');
             return;
         }
 

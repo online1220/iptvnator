@@ -4,6 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { VodSourceDiscoveryService } from '@iptvnator/portal/shared/data-access';
 import {
     getAndroidSettingsControls,
+    isManagedShell,
     RuntimeCapabilitiesService,
     ServerStorageStatusService,
 } from '@iptvnator/services';
@@ -65,6 +66,7 @@ export class SettingsSearchService {
                 runtime.supportsProviderEpg,
             'remote-control': runtime.supportsRemoteControl,
             'android-settings': !!getAndroidSettingsControls(),
+            'source-library': !isManagedShell(),
             'startup-window-mode': runtime.supportsStartupWindowMode,
             'portal-connectivity-guard':
                 runtime.supportsPortalConnectivityGuard,

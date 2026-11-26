@@ -224,8 +224,17 @@ public class SettingsActivity extends Activity {
 
         ((TextView) findViewById(R.id.diagnostics)).setText(diagnostics());
         updateConnectionActions();
+
+        // Managed mode (Phase 3): playlists come only from the TV Player Manager site. The hosted
+        // library, pairing and QR controls are hidden and pairing links are ignored; the MAC,
+        // device key and status are one click away instead.
+        findViewById(tvDevice ? R.id.connection_section : R.id.phone_connection_card).setVisibility(View.GONE);
+        findViewById(R.id.device_activation).setOnClickListener(v ->
+            startActivity(new Intent(this, ActivationActivity.class).putExtra(ActivationActivity.EXTRA_INFO, true)));
+        if (!tvDevice && PhoneSection.fromKey(getIntent().getStringExtra(EXTRA_PHONE_SECTION)) != null) {
+            findViewById(R.id.phone_device_card).setVisibility(View.GONE);
+        }
         if (tvDevice) done.requestFocus();
-        pairing.open(getIntent());
     }
 
     private void applyPhoneSection(Intent intent) {

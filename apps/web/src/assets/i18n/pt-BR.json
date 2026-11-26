@@ -2782,5 +2782,9 @@
         "CLEAR_COLLECTION": "Só esta lista muda; suas fontes continuam",
         "CLEAR_FINISHED_DOWNLOADS": "Remove da lista as entradas concluídas",
         "DOWNLOAD_RECOVERY": "Um arquivo na pasta de downloads precisa de atenção"
+    },
+    "MANAGED_MODE": {
+        "ON_WEBSITE": "As playlists são gerenciadas no site. Verificando alterações…",
+        "LOCKED": "Esta playlist é gerenciada no site. Altere ou exclua-a lá."
     }
 }

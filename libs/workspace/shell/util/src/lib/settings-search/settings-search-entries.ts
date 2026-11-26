@@ -333,6 +333,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     {
         id: 'source-server',
         section: 'server',
+        requires: ['source-library'],
         labelKey: 'SOURCE_SYNC.TITLE',
         descriptionKey: 'SOURCE_SYNC.DESCRIPTION',
         keywords: [...SERVER_KEYWORDS, 'NAS', 'sync', 'sources'],

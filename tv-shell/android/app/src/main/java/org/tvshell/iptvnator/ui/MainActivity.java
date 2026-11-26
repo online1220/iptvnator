@@ -50,6 +50,8 @@ import org.tvshell.iptvnator.R;
 import org.tvshell.iptvnator.ShellApp;
 import org.tvshell.iptvnator.backend.DiagnosticRedactor;
 import org.tvshell.iptvnator.backend.ShellSite;
+import org.tvshell.iptvnator.backend.managed.DeviceState;
+import org.tvshell.iptvnator.managed.ManagedDevice;
 import org.tvshell.iptvnator.server.TvShellServer;
 
 import java.util.Collections;
@@ -98,9 +100,16 @@ public class MainActivity extends ComponentActivity {
     private HostedServerInspection serverInspection;
 
     private String effectiveLibraryOrigin() {
-        String preferred = prefs.hostedOrigin();
-        return preferred.equals(offlineOrigin) ? "" : preferred;
+        // Managed mode: playlists come only from the TV Player Manager site, so the bundled
+        // library is the only one; a hosted library would let the TV load other sources.
+        return "";
     }
+
+    /** Managed mode (Phase 3): device registration, status and the synced playlists. */
+    private ManagedDevice managed;
+    /** True when onCreate sent the user to the Activation screen: this instance never ran. */
+    private boolean gated;
+    private final Runnable periodicSync = this::syncManaged;
     private String activeOrigin;
     private ScriptHandler shellScript;
 
@@ -173,7 +182,17 @@ public class MainActivity extends ComponentActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        managed = ManagedDevice.get(this);
+        // The Activation screen comes first for a new, expired, blocked or long-offline device, or
+        // one that needs its key; also when the task is restored straight into this Activity.
+        if (managed.cached().screen != DeviceState.Screen.PLAY || !managed.welcomed()) {
+            gated = true;
+            startActivity(new Intent(this, ActivationActivity.class));
+            finish();
+            return;
+        }
         prefs = new Prefs(this);
+        if (!prefs.hostedOrigin().isEmpty()) prefs.setHostedOrigin(""); // left over from an unmanaged install
         pairing = new HostedPairingFlow(this);
         libraryQrScanner = new LibraryQrScanner(this, prefs, pairing);
         nativePlaybackCheckpoints = new NativePlaybackCheckpoints(this);
@@ -423,6 +442,40 @@ public class MainActivity extends ComponentActivity {
         } else {
             load();
         }
+        syncManaged();
+    }
+
+    // ------------------------------------------------------------ managed mode
+    /** Calls /config (registering first if needed), then hands the playlists to the page or leaves for the Activation screen. */
+    void syncManaged() {
+        handler.removeCallbacks(periodicSync);
+        handler.postDelayed(periodicSync, ManagedDevice.SYNC_INTERVAL_MS);
+        managed.sync(result -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (result.decision.screen != DeviceState.Screen.PLAY) {
+                startActivity(new Intent(this, ActivationActivity.class)
+                    .putExtra(ActivationActivity.EXTRA_REASON_SYNCED, true));
+                finish();
+                return;
+            }
+            pushManagedConfig();
+        });
+    }
+
+    /**
+     * Gives the page the synced playlists (the token and device key never reach JavaScript). Only
+     * the trusted main frame of the loopback origin runs this script.
+     */
+    void pushManagedConfig() {
+        if (!pageReady || webView == null) return;
+        String payload = managed.webPayload();
+        if (payload == null) return;
+        js("window.dispatchEvent(new CustomEvent('iptvnator:managed-config',{detail:JSON.parse("
+            + JSONObject.quote(payload) + ")}))");
+    }
+
+    void openActivation() {
+        startActivity(new Intent(this, ActivationActivity.class).putExtra(ActivationActivity.EXTRA_INFO, true));
     }
 
     private boolean isDebugBuild() {
@@ -693,6 +746,7 @@ public class MainActivity extends ComponentActivity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (gated) return;
         if (Intent.ACTION_VIEW.equals(intent.getAction())) acceptAccessCallback(intent);
         else acceptSettingsPairing(intent);
     }
@@ -791,6 +845,7 @@ public class MainActivity extends ComponentActivity {
     @SuppressLint("RestrictedApi")
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (gated) return super.dispatchKeyEvent(event);
         int code = event.getKeyCode();
         int action = event.getAction();
         if (customView == null && errorPanel.getVisibility() == View.VISIBLE) {
@@ -944,6 +999,7 @@ public class MainActivity extends ComponentActivity {
         errorPanel.setVisibility(View.GONE);
         updatePresentation();
         if (webView != null && loadedLayoutWidth != ShellSite.DEVICE_VIEWPORT) webView.requestFocus(View.FOCUS_DOWN);
+        pushManagedConfig();
     }
 
     private void hideCustomView() {
@@ -1123,7 +1179,8 @@ public class MainActivity extends ComponentActivity {
     }
 
     private boolean canManageLibrary() {
-        return !tvDevice && hasCurrentLibrary();
+        // Managed mode: hosted library, pairing, QR and NAS are not reachable from the page.
+        return false;
     }
 
     void scanLibraryQr() {
@@ -1322,6 +1379,8 @@ public class MainActivity extends ComponentActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (gated) return;
+        if (managed.syncDue()) syncManaged();
         acceptSettingsPairing(getIntent());
         resumed = true;
         updatePresentation();
@@ -1361,6 +1420,10 @@ public class MainActivity extends ComponentActivity {
 
     @Override
     protected void onPause() {
+        if (gated) {
+            super.onPause();
+            return;
+        }
         resumed = false;
         if (serverInspection != null) serverInspection.cancel();
         handler.removeCallbacks(readyWatchdog); // startup time in the background does not count
@@ -1376,6 +1439,7 @@ public class MainActivity extends ComponentActivity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
+        if (gated) return;
         // The route the user was on, for a restart after the system killed the process in the background,
         // or for the relaunch after it reclaimed the hidden renderer (webView is null by then).
         String url = webView != null ? (pageReady ? webView.getUrl() : null) : lastRoute;
@@ -1388,6 +1452,7 @@ public class MainActivity extends ComponentActivity {
     @Override
     public void onConfigurationChanged(android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        if (gated) return;
         tvDevice = Prefs.isTvDevice(this);
         updatePresentation();
         int width = screenCssWidth(this);
@@ -1407,6 +1472,10 @@ public class MainActivity extends ComponentActivity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (gated) {
+            super.onActivityResult(requestCode, resultCode, data);
+            return;
+        }
         if (requestCode == NATIVE_PLAYBACK_REQUEST) {
             String id = nativePlaybackId;
             Bundle content = nativePlaybackContent;
@@ -1433,6 +1502,10 @@ public class MainActivity extends ComponentActivity {
 
     @Override
     protected void onStop() {
+        if (gated) {
+            super.onStop();
+            return;
+        }
         cancelConnection();
         libraryQrScanner.cancel();
         pairing.cancel();
@@ -1441,6 +1514,11 @@ public class MainActivity extends ComponentActivity {
 
     @Override
     protected void onDestroy() {
+        handler.removeCallbacks(periodicSync);
+        if (gated) {
+            super.onDestroy();
+            return;
+        }
         fileChooser.cancel();
         if (serverInspection != null) serverInspection.cancel();
         if (isFinishing()) accessFlow.cancel();

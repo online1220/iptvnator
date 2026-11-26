@@ -21,24 +21,37 @@
             android:textSize="26sp"
             android:textStyle="bold" />
 
-        <TextView style="@style/SettingsSection" android:text="@string/connection_title" />
-        <TextView style="@style/SettingsHint" android:text="@string/connection_hint" />
-        <EditText android:id="@+id/host_address" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:singleLine="true"
-            android:inputType="textUri" android:hint="https://server.example" />
-        <TextView style="@style/SettingsHint" android:text="@string/approval_address_hint" />
-        <EditText android:id="@+id/approval_address" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:singleLine="true"
-            android:inputType="textUri" android:hint="https://server.example" />
-        <Button android:id="@+id/pair_host" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/pair_host" />
-        <Button android:id="@+id/connect_host" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/connect_host" />
-        <Button android:id="@+id/local_library" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/local_library" />
-        <Button android:id="@+id/scan_tv" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/scan_tv" />
-        <TextView android:id="@+id/connection_status" style="@style/SettingsHint" />
+        <!-- Managed mode: MAC, device key and status (Activation screen). -->
+        <TextView style="@style/SettingsSection" android:text="@string/device_activation" />
+        <TextView style="@style/SettingsHint" android:text="@string/device_activation_hint" />
+        <Button android:id="@+id/device_activation" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/device_activation" />
+
+        <!-- Hosted library and pairing: hidden in managed mode (SettingsActivity). -->
+        <LinearLayout
+            android:id="@+id/connection_section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView style="@style/SettingsSection" android:text="@string/connection_title" />
+            <TextView style="@style/SettingsHint" android:text="@string/connection_hint" />
+            <EditText android:id="@+id/host_address" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:singleLine="true"
+                android:inputType="textUri" android:hint="https://server.example" />
+            <TextView style="@style/SettingsHint" android:text="@string/approval_address_hint" />
+            <EditText android:id="@+id/approval_address" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:singleLine="true"
+                android:inputType="textUri" android:hint="https://server.example" />
+            <Button android:id="@+id/pair_host" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/pair_host" />
+            <Button android:id="@+id/connect_host" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/connect_host" />
+            <Button android:id="@+id/local_library" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/local_library" />
+            <Button android:id="@+id/scan_tv" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/scan_tv" />
+            <TextView android:id="@+id/connection_status" style="@style/SettingsHint" />
+        </LinearLayout>
 
         <TextView
             style="@style/SettingsSection"

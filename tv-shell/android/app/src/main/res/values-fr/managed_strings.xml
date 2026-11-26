@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phase 3 : mode géré (extension TV Player Manager). -->
+<resources>
+    <string name="activation_title">Activer ce téléviseur</string>
+    <string name="activation_mac">MAC</string>
+    <string name="activation_device_key">Clé de l’appareil</string>
+    <string name="activation_website">Site web</string>
+    <string name="activation_checking">Vérification…</string>
+    <string name="activation_check_again">Vérifier à nouveau</string>
+    <string name="activation_start">Commencer</string>
+    <string name="activation_exit">Quitter</string>
+    <string name="activation_play_help">Ajoutez ou modifiez vos listes sur %1$s avec la MAC et la clé ci-dessus. Appuyez ensuite sur Vérifier à nouveau, ou sur Actualiser dans l’application.</string>
+    <string name="activation_offline_grace">Pas de connexion Internet. L’application fonctionne avec vos dernières listes jusqu’au %1$s.</string>
+    <string name="activation_expired_title">Abonnement expiré</string>
+    <string name="activation_expired_on">Expiré le %1$s</string>
+    <string name="activation_expired_help">Renouvelez sur %1$s avec la MAC ci-dessus, puis appuyez sur Vérifier à nouveau.</string>
+    <string name="activation_blocked_title">Cet appareil est bloqué</string>
+    <string name="activation_blocked_help">Contactez l’assistance sur %1$s en indiquant la MAC ci-dessus.</string>
+    <string name="activation_offline_title">Connectez-vous à Internet</string>
+    <string name="activation_offline_since">Dernière connexion vers le %1$s</string>
+    <string name="activation_offline_help">Ce téléviseur n’a pas pu joindre le serveur. Vérifiez la connexion réseau, puis appuyez sur Réessayer.</string>
+    <string name="activation_enter_key_title">Saisissez la clé de l’appareil</string>
+    <string name="activation_enter_key_help">Ce téléviseur est déjà enregistré. Saisissez sa clé à 6 chiffres. Elle figure dans votre compte sur %1$s, ou demandez-la à l’assistance.</string>
+    <string name="activation_key_hint">123456</string>
+    <string name="activation_key_submit">Valider</string>
+    <string name="activation_key_wrong">Cette clé n’est pas correcte.</string>
+    <string name="activation_key_format">La clé de l’appareil comporte 6 chiffres.</string>
+    <string name="activation_key_locked">Trop de clés incorrectes. Réessayez dans %1$d minutes.</string>
+    <string name="activation_key_offline">Le serveur est injoignable. Vérifiez la connexion et réessayez.</string>
+    <string name="status_active_lifetime">Actif (à vie)</string>
+    <string name="status_active_until">Actif jusqu’au %1$s</string>
+    <string name="status_expired">Expiré</string>
+    <string name="status_blocked">Bloqué</string>
+    <plurals name="status_trial_days">
+        <item quantity="one">Essai : %1$d jour restant</item>
+        <item quantity="other">Essai : %1$d jours restants</item>
+    </plurals>
+    <string name="device_activation">Appareil et activation</string>
+    <string name="device_activation_hint">MAC, clé de l’appareil et état de l’abonnement. Les listes se gèrent sur le site web.</string>
+</resources>

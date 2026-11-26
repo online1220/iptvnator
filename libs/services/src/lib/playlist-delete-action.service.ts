@@ -8,6 +8,8 @@ import {
 } from './database-electron.service';
 import { PlaylistsService } from './playlists.service';
 import { RuntimeCapabilitiesService } from './runtime-capabilities.service';
+import { isManagedPlaylist } from './managed-mode/managed-mode';
+import { NotificationService } from './notifications/notification.service';
 
 export interface PlaylistDeleteActionOptions {
     /**
@@ -26,6 +28,9 @@ export class PlaylistDeleteActionService {
     private readonly databaseService = inject(DatabaseService);
     private readonly playlistsService = inject(PlaylistsService);
     private readonly runtime = inject(RuntimeCapabilitiesService);
+    private readonly notifications = inject(NotificationService, {
+        optional: true,
+    });
 
     async deletePlaylist(
         playlist: PlaylistMeta,
@@ -46,6 +51,11 @@ export class PlaylistDeleteActionService {
         playlist: PlaylistMeta,
         options: PlaylistDeleteActionOptions = {}
     ): Promise<{ success: boolean; cleanupWarnings?: number }> {
+        // Managed mode: delete it on the website instead.
+        if (isManagedPlaylist(playlist)) {
+            this.notifications?.info('MANAGED_MODE.LOCKED');
+            return { success: false };
+        }
         const workerOptions =
             playlist.serverUrl && this.runtime.supportsXtreamSqliteDataSource
                 ? {

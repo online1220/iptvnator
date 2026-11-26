@@ -2782,5 +2782,9 @@
         "CLEAR_COLLECTION": "Nur diese Liste ändert sich; deine Quellen bleiben",
         "CLEAR_FINISHED_DOWNLOADS": "Entfernt abgeschlossene Einträge aus der Liste",
         "DOWNLOAD_RECOVERY": "Eine Datei im Download-Ordner braucht deine Aufmerksamkeit"
+    },
+    "MANAGED_MODE": {
+        "ON_WEBSITE": "Playlists werden auf der Website verwaltet. Änderungen werden gesucht…",
+        "LOCKED": "Diese Playlist wird auf der Website verwaltet. Ändere oder lösche sie dort."
     }
 }

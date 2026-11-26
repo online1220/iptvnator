@@ -20,7 +20,9 @@ export type SettingsSearchRequirement =
     | 'embedded-mpv'
     | 'embedded-mpv-frame-copy'
     /** The PWA runs against self-hosted server storage. */
-    | 'server-storage';
+    | 'server-storage'
+    /** Sources may come from a self-hosted library (off in the managed Android TV shell). */
+    | 'source-library';
 
 export type SettingsSearchCapabilities = Readonly<
     Record<SettingsSearchRequirement, boolean>

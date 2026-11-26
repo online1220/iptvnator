@@ -2782,5 +2782,9 @@
         "CLEAR_COLLECTION": "Alleen deze lijst verandert; je bronnen blijven",
         "CLEAR_FINISHED_DOWNLOADS": "Verwijdert voltooide items uit de lijst",
         "DOWNLOAD_RECOVERY": "Een bestand in de downloadmap vraagt je aandacht"
+    },
+    "MANAGED_MODE": {
+        "ON_WEBSITE": "Afspeellijsten worden op de website beheerd. Zoeken naar wijzigingen…",
+        "LOCKED": "Deze afspeellijst wordt op de website beheerd. Wijzig of verwijder hem daar."
     }
 }

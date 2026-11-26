@@ -2782,5 +2782,9 @@
         "CLEAR_COLLECTION": "Só esta lista muda; as suas fontes mantêm-se",
         "CLEAR_FINISHED_DOWNLOADS": "Remove da lista as entradas concluídas",
         "DOWNLOAD_RECOVERY": "Um ficheiro na pasta de transferências precisa de atenção"
+    },
+    "MANAGED_MODE": {
+        "ON_WEBSITE": "As listas de reprodução são geridas no site. A verificar alterações…",
+        "LOCKED": "Esta lista de reprodução é gerida no site. Altere-a ou elimine-a lá."
     }
 }

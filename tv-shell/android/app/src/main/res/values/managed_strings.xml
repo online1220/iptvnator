@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phase 3: managed mode (TV Player Manager plugin). -->
+<resources>
+    <string name="activation_title">Activate this TV</string>
+    <string name="activation_mac">MAC</string>
+    <string name="activation_device_key">Device key</string>
+    <string name="activation_website">Website</string>
+    <string name="activation_checking">Checking…</string>
+    <string name="activation_check_again">Check again</string>
+    <string name="activation_start">Start watching</string>
+    <string name="activation_exit">Exit</string>
+    <string name="activation_play_help">Add or change your playlists at %1$s with the MAC and device key above. Then press Check again here, or Refresh in the app.</string>
+    <string name="activation_offline_grace">No internet connection. The app keeps working with your last playlists until %1$s.</string>
+    <string name="activation_expired_title">Subscription expired</string>
+    <string name="activation_expired_on">Expired on %1$s</string>
+    <string name="activation_expired_help">Renew at %1$s with the MAC above, then press Check again.</string>
+    <string name="activation_blocked_title">This device is blocked</string>
+    <string name="activation_blocked_help">Please contact support at %1$s and give them the MAC above.</string>
+    <string name="activation_offline_title">Connect to the internet</string>
+    <string name="activation_offline_since">Last connected around %1$s</string>
+    <string name="activation_offline_help">This TV could not reach the server. Check the network connection, then press Retry.</string>
+    <string name="activation_enter_key_title">Enter your device key</string>
+    <string name="activation_enter_key_help">This TV is already registered. Enter its 6-digit device key. You can find it in your account at %1$s, or ask support.</string>
+    <string name="activation_key_hint">123456</string>
+    <string name="activation_key_submit">Confirm</string>
+    <string name="activation_key_wrong">That key is not correct.</string>
+    <string name="activation_key_format">The device key has 6 digits.</string>
+    <string name="activation_key_locked">Too many wrong keys. Try again in %1$d minutes.</string>
+    <string name="activation_key_offline">The server could not be reached. Check the connection and try again.</string>
+    <string name="status_active_lifetime">Active (lifetime)</string>
+    <string name="status_active_until">Active until %1$s</string>
+    <string name="status_expired">Expired</string>
+    <string name="status_blocked">Blocked</string>
+    <plurals name="status_trial_days">
+        <item quantity="one">Trial: %1$d day left</item>
+        <item quantity="other">Trial: %1$d days left</item>
+    </plurals>
+    <string name="device_activation">Device and activation</string>
+    <string name="device_activation_hint">MAC, device key and subscription status. Playlists are managed on the website.</string>
+</resources>

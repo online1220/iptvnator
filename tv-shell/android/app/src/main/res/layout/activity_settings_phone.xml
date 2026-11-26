@@ -51,6 +51,23 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <!-- Managed mode: MAC, device key and status (Activation screen). -->
+            <LinearLayout
+                android:id="@+id/phone_device_card"
+                style="@style/PhoneSettingsCard">
+
+                <TextView
+                    style="@style/PhoneSettingsText.Section"
+                    android:text="@string/device_activation"
+                    android:accessibilityHeading="true" />
+
+                <Button
+                    android:id="@+id/device_activation"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/device_activation" />
+            </LinearLayout>
+
             <LinearLayout
                 android:id="@+id/phone_connection_card"
                 style="@style/PhoneSettingsCard">

@@ -16,6 +16,7 @@ import { toXtreamBackupFavorite } from './xtream-favorite-backup';
 import { DatabaseService } from './database-electron.service';
 import { VodSourcePinService } from './vod-source-pin.service';
 import { RuntimeCapabilitiesService } from './runtime-capabilities.service';
+import { isManagedShell } from './managed-mode/managed-mode';
 import { PlaybackPositionService } from './playback-position.service';
 import { PwaXtreamBackupStateService } from './pwa-xtream-backup-state.service';
 import { XtreamPendingRestoreService } from './xtream-pending-restore.service';
@@ -164,6 +165,10 @@ export class PlaylistBackupService {
         json: string,
         restoreFavorites?: BackupFavoriteRestorer
     ): Promise<PlaylistBackupImportSummary> {
+        // Managed mode: playlists come only from the website.
+        if (isManagedShell()) {
+            return Promise.reject(new PlaylistBackupError('MANAGED_MODE.LOCKED'));
+        }
         const importResult = (this.backupImportTail ?? Promise.resolve()).then(
             () => this.executeImportBackup(json, restoreFavorites)
         );

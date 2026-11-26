@@ -28,6 +28,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
     EpgSourceReconciliationError,
     getAndroidSettingsControls,
+    isManagedShell,
     RuntimeCapabilitiesService,
     ServerStorageStatusService,
     injectTranslationTick,
@@ -263,6 +264,7 @@ export class SettingsComponent
         supportsRemoteControl: this.supportsRemoteControl,
         supportsServerStorage: this.supportsServerStorage,
         supportsAndroidSettings: !!this.androidSettingsControls,
+        supportsSourceLibrary: !isManagedShell(),
     });
 
     get sectionNav(): SettingsSection[] {

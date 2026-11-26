@@ -63,6 +63,7 @@ import {
     provideSourceSync,
     sourceAuthInterceptor,
 } from './services/source-sync.providers';
+import { provideManagedMode } from './services/managed-mode.providers';
 
 // AoT requires an exported function for factories
 export function HttpLoaderFactory(http: HttpClient): TranslateHttpLoader {
@@ -175,5 +176,6 @@ export const appConfig: ApplicationConfig = {
             useFactory: activityEventsFactory,
         },
         ...provideSourceSync(),
+        ...provideManagedMode(),
     ],
 };

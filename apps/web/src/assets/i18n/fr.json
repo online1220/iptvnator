@@ -2782,5 +2782,9 @@
         "CLEAR_COLLECTION": "Seule cette liste change ; vos sources restent",
         "CLEAR_FINISHED_DOWNLOADS": "Retire les entrées terminées de la liste",
         "DOWNLOAD_RECOVERY": "Un fichier du dossier de téléchargement demande votre attention"
+    },
+    "MANAGED_MODE": {
+        "ON_WEBSITE": "Les listes sont gérées sur le site web. Recherche de modifications…",
+        "LOCKED": "Cette liste est gérée sur le site web. Modifiez-la ou supprimez-la là-bas."
     }
 }

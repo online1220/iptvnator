@@ -2782,5 +2782,9 @@
         "CLEAR_COLLECTION": "Csak a lista tartalma törlődik; a források megmaradnak.",
         "CLEAR_FINISHED_DOWNLOADS": "A befejezett letöltések listabejegyzéseinek eltávolítása",
         "DOWNLOAD_RECOVERY": "A letöltési mappában egy fájl figyelmet igényel"
+    },
+    "MANAGED_MODE": {
+        "ON_WEBSITE": "A lejátszási listákat a weboldalon kezeled. Változások keresése…",
+        "LOCKED": "Ezt a lejátszási listát a weboldalon kezeled. Ott módosíthatod vagy törölheted."
     }
 }

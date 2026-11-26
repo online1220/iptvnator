@@ -99,6 +99,18 @@ final class TvShellBridge {
             case "connectLibrary":
                 if (args.size() == 2) activity.connectLibrary(stringAt(args, 1));
                 break;
+            // Managed mode (Phase 3). The page asks for the synced playlists, or a fresh sync
+            // (Refresh); the answer is a CustomEvent with the playlists only. The app token and
+            // the device key never reach the page.
+            case "managedReady":
+                if (args.size() == 1) activity.pushManagedConfig();
+                break;
+            case "syncManaged":
+                if (args.size() == 1) activity.syncManaged();
+                break;
+            case "openActivation":
+                if (args.size() == 1) activity.openActivation();
+                break;
         }
     }
 

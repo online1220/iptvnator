@@ -79,16 +79,19 @@
             android:theme="@style/zxing_CaptureTheme"
             android:windowSoftInputMode="stateAlwaysHidden" />
 
+        <!-- Exported for the launcher's "Device settings" shortcut. Managed mode: the
+             iptvnator://pair link (hosted library pairing) is no longer handled. -->
         <activity
             android:name=".ui.SettingsActivity"
             android:exported="true"
-            android:label="@string/settings_title">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="iptvnator" android:host="pair" />
-            </intent-filter>
-        </activity>
+            android:label="@string/settings_title" />
+
+        <!-- Managed mode (Phase 3): MAC, device key, website and status. -->
+        <activity
+            android:name=".ui.ActivationActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
+            android:exported="false"
+            android:label="@string/activation_title"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>

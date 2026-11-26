@@ -2782,5 +2782,9 @@
         "CLEAR_COLLECTION": "Yalnızca bu liste değişir; kaynaklarınız kalır",
         "CLEAR_FINISHED_DOWNLOADS": "Tamamlanan girişleri listeden kaldırır",
         "DOWNLOAD_RECOVERY": "İndirme klasöründeki bir dosya ilgi bekliyor"
+    },
+    "MANAGED_MODE": {
+        "ON_WEBSITE": "Oynatma listeleri web sitesinden yönetilir. Değişiklikler denetleniyor…",
+        "LOCKED": "Bu oynatma listesi web sitesinden yönetilir. Orada değiştirin veya silin."
     }
 }

@@ -2782,5 +2782,9 @@
         "CLEAR_COLLECTION": "只有此清單會變更，來源保持不變",
         "CLEAR_FINISHED_DOWNLOADS": "從清單中移除已完成的項目",
         "DOWNLOAD_RECOVERY": "下載資料夾中的一個檔案需要處理"
+    },
+    "MANAGED_MODE": {
+        "ON_WEBSITE": "播放清單在網站上管理。正在檢查變更…",
+        "LOCKED": "此播放清單在網站上管理。請在網站上修改或刪除。"
     }
 }
