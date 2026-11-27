@@ -52,7 +52,10 @@ reaches JavaScript; the key is shown only by native screens.
   playlists stay stored and hidden; nothing is wiped, and queued changes wait.
 
 Hosted library, pairing, QR and NAS connections below are hidden in managed
-mode.
+mode, and so is the web app's Settings → Backup page (export, restore and
+Delete all playlists), because restore and Delete all would bypass the sync.
+Only the first manual EPG URL of a playlist syncs (the website keeps one);
+extra EPG sources stay on that TV.
 
 ## Hosted library connection
 

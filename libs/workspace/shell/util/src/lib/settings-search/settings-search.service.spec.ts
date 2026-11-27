@@ -176,9 +176,12 @@ describe('SettingsSearchService', () => {
             const sections = service.visibleSections().map(({ id }) => id);
             expect(sections).toContain('device-activation');
             expect(sections).not.toContain('server');
-            expect(service.visibleEntries().map(({ id }) => id)).toContain(
-                'device-activation'
-            );
+            // Restore and Delete all would bypass the website sync.
+            expect(sections).not.toContain('backup');
+            const entries = service.visibleEntries().map(({ id }) => id);
+            expect(entries).toContain('device-activation');
+            expect(entries).not.toContain('import-export-data');
+            expect(entries).not.toContain('remove-all-playlists');
         } finally {
             delete shellWindow.TvShell;
         }

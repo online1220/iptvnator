@@ -341,6 +341,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     {
         id: 'import-export-data',
         section: 'backup',
+        requires: ['source-library'],
         labelKey: 'SETTINGS.IMPORT_EXPORT_DATA',
         descriptionKey: 'SETTINGS.IMPORT_EXPORT_DATA_DESCRIPTION',
         keywords: ['backup', 'restore', 'import', 'export', 'migrate'],
@@ -356,6 +357,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     {
         id: 'remove-all-playlists',
         section: 'backup',
+        requires: ['source-library'],
         labelKey: 'SETTINGS.REMOVE_ALL',
         descriptionKey: 'SETTINGS.REMOVE_ALL_DESCRIPTION',
         keywords: ['reset', 'delete', 'remove', 'wipe', 'playlists'],

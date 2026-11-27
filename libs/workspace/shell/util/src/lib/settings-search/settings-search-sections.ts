@@ -96,6 +96,8 @@ export const SETTINGS_SECTION_DEFINITIONS: readonly SettingsSectionDefinition[] 
             id: 'backup',
             navLabelKey: 'SETTINGS.NAV_BACKUP',
             icon: 'backup',
+            // Restore and Delete all would bypass the managed TV shell's sync.
+            requires: ['source-library'],
             group: 'data',
         },
         { id: 'about', navLabelKey: 'SETTINGS.NAV_ABOUT', icon: 'info' },

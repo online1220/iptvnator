@@ -21,7 +21,10 @@ export type SettingsSearchRequirement =
     | 'embedded-mpv-frame-copy'
     /** The PWA runs against self-hosted server storage. */
     | 'server-storage'
-    /** Sources may come from a self-hosted library (off in the managed Android TV shell). */
+    /**
+     * Playlists may change outside the website sync: a self-hosted library,
+     * backup restore and Delete all (all off in the managed Android TV shell).
+     */
     | 'source-library'
     /** The managed Android TV shell: MAC, device key and activation status. */
     | 'managed-device';

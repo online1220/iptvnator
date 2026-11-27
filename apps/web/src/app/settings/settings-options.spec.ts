@@ -129,6 +129,8 @@ describe('buildSettingsSectionNavItems', () => {
                 .map((item) => item.id);
         expect(visible(true)).toContain('device-activation');
         expect(visible(true)).not.toContain('server');
+        expect(visible(true)).not.toContain('backup');
+        expect(visible(false)).toContain('backup');
         expect(visible(false)).not.toContain('device-activation');
     });
 
