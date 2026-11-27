@@ -320,14 +320,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
         section: 'device-activation',
         labelKey: 'SETTINGS.DEVICE_ACTIVATION',
         descriptionKey: 'SETTINGS.DEVICE_ACTIVATION_DESCRIPTION',
-        keywords: [
-            'MAC',
-            'device key',
-            'activation',
-            'trial',
-            'subscription',
-            'expiry',
-        ],
+        keywords: ['MAC', 'device key', 'activation', 'trial', 'expiry'],
         requires: ['managed-device'],
     },
     {
